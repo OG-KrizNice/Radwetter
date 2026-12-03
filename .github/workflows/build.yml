@@ -1,0 +1,43 @@
+name: Radwetter bauen
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: python3 scripts/desktop.py
+      - name: Android mit persönlichem Schlüssel oder als Testversion bauen
+        env:
+          SIGNING_KEY: ${{ secrets.RADWETTER_KEYSTORE_BASE64 }}
+          RADWETTER_PASSWORD: ${{ secrets.RADWETTER_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            export RADWETTER_KEYSTORE="$RUNNER_TEMP/radwetter.p12"
+            printf '%s' "$SIGNING_KEY" | base64 --decode > "$RADWETTER_KEYSTORE"
+            python3 scripts/android.py --release
+          else
+            python3 scripts/android.py
+          fi
+      - run: tar -C out -czf out/Radwetter-Linux-x64.tar.gz Radwetter-Linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Radwetter-Pakete
+          path: |
+            out/*.exe
+            out/*.apk
+            out/*.tar.gz
