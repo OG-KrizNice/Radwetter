@@ -17,6 +17,10 @@ nav button{white-space:nowrap}
 #forecastRetry{margin-top:12px}
 .themeSetting{display:flex;align-items:center;justify-content:space-between;margin-top:22px;gap:12px}
 .themeSetting select{padding:6px 12px;border:1px solid #aeb9af;border-radius:7px}
+.updateSetting{margin-top:20px;padding-top:16px;border-top:1px solid #789584}
+.updateSetting button{margin-top:10px;padding:6px 10px}
+#updateStatus{font-size:14px;margin-top:8px}
+#updateDownload{color:inherit}
 .heroScene{position:absolute;inset:0;container-type:size;overflow:hidden}
 .hero[data-weather]:not([data-weather=""]) .heroScene::before{
   content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);

@@ -19,5 +19,11 @@
   <label class="themeSetting" for="theme">Darstellung
     <select id="theme"><option value="light">Hell</option><option value="dark">Dunkel</option></select>
   </label>
+  <div class="updateSetting">
+    <p>Installierte Version <strong id="appVersion">–</strong></p>
+    <button id="checkUpdate" type="button" disabled>Auf Updates prüfen</button>
+    <p id="updateStatus" role="status"></p>
+    <a id="updateDownload" href="https://github.com/OG-KrizNice/Radwetter/releases/latest" target="_blank" rel="noopener noreferrer" hidden>GitHub-Release öffnen</a>
+  </div>
 </dialog>
-<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script></body></html>
+<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="updates.js"></script></body></html>

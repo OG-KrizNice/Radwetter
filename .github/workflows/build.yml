@@ -1,6 +1,11 @@
 name: Radwetter bauen
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: GitHub-Release mit den gebauten Paketen veröffentlichen
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 permissions:
@@ -8,6 +13,8 @@ permissions:
 jobs:
   packages:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
     steps:
       - name: Git-Objektformat für den Checkout festlegen
         shell: bash
@@ -16,6 +23,22 @@ jobs:
             echo 'GIT_DEFAULT_HASH=sha256' >> "$GITHUB_ENV"
           fi
       - uses: actions/checkout@v4
+      - name: Paketversion prüfen
+        id: version
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          version = json.loads(Path("dist/version.json").read_text())["version"]
+          manifest = ElementTree.parse("android/AndroidManifest.xml").getroot()
+          android_version = manifest.get("{http://schemas.android.com/apk/res/android}versionName")
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or android_version != version:
+              raise SystemExit("App-Version und Android-Manifest müssen übereinstimmen.")
+          print(f"value={version}")
+          PY
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
@@ -46,7 +69,38 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Radwetter-Pakete
+          if-no-files-found: error
           path: |
             out/*.exe
             out/*.apk
             out/*.tar.gz
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Radwetter-Pakete
+          path: packages
+      - name: GitHub-Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.packages.outputs.version }}
+        shell: bash
+        run: |
+          test -s packages/Radwetter-Windows-x64.exe
+          test -s packages/Radwetter-Linux-x64.tar.gz
+          test -s packages/Radwetter.apk || test -s packages/Radwetter-Test.apk
+          gh release create "v$VERSION" packages/*.exe packages/*.apk packages/*.tar.gz \
+            --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<'NOTES'
+          - Vorhersage für morgen, die nächsten drei Tage und die nächsten zehn Tage.
+          - Wolfsburg als Startort, Dunkelmodus und vier wetterabhängige MTB-Motive.
+          - Radwetter-Icon und Versionsanzeige mit manueller GitHub-Update-Prüfung.
+
+          Eine mitgelieferte Radwetter-Test.apk ist eine Testversion. Für Updates
+          einer vorhandenen Android-Installation ist derselbe Signierschlüssel erforderlich.
+          NOTES

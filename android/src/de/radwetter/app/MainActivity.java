@@ -1,6 +1,8 @@
 package de.radwetter.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -48,7 +50,15 @@ public final class MainActivity extends Activity {
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !HOST.equals(request.getUrl().getHost());
+                Uri url = request.getUrl();
+                if (HOST.equals(url.getHost())) return false;
+                if (request.isForMainFrame() && "https".equals(url.getScheme()) &&
+                    "github.com".equals(url.getHost()) &&
+                    "/OG-KrizNice/Radwetter/releases/latest".equals(url.getPath())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, url)); }
+                    catch (ActivityNotFoundException ignored) { }
+                }
+                return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -59,7 +69,7 @@ public final class MainActivity extends Activity {
                 String mime = file.endsWith(".js") ? "application/javascript" :
                     file.endsWith(".css") ? "text/css" : file.endsWith(".png") ? "image/png" :
                     file.endsWith(".webp") ? "image/webp" : file.endsWith(".ico") ? "image/x-icon" : file.endsWith(".webmanifest") ?
-                    "application/manifest+json" : "text/html";
+                    "application/manifest+json" : file.endsWith(".json") ? "application/json" : "text/html";
                 try { return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8", getAssets().open(file)); }
                 catch (IOException e) { return missing(); }
             }
