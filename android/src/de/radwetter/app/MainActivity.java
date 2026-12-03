@@ -58,7 +58,7 @@ public final class MainActivity extends Activity {
                 String file = path.substring(1);
                 String mime = file.endsWith(".js") ? "application/javascript" :
                     file.endsWith(".css") ? "text/css" : file.endsWith(".png") ? "image/png" :
-                    file.endsWith(".webp") ? "image/webp" : file.endsWith(".webmanifest") ?
+                    file.endsWith(".webp") ? "image/webp" : file.endsWith(".ico") ? "image/x-icon" : file.endsWith(".webmanifest") ?
                     "application/manifest+json" : "text/html";
                 try { return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8", getAssets().open(file)); }
                 catch (IOException e) { return missing(); }

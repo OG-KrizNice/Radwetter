@@ -2,3 +2,44 @@
 @media(min-width:1450px){main,.bar{max-width:1300px}.heroInner{padding:32px 38px}}
 @media(max-width:760px){.bar,main{padding-left:16px;padding-right:16px}.bar{height:auto;flex-wrap:wrap;gap:0;padding-top:10px}.brand{font-size:23px}.brand span{width:36px;height:32px}.header-end{position:absolute;right:17px;top:10px}.bar nav{width:100%;justify-content:space-between;margin:9px 0 7px;gap:2px}nav button{padding:8px;font-size:13px;gap:5px}.pagehead{align-items:flex-start;flex-wrap:wrap;gap:12px;margin:22px 0 15px}.placeButton{font-size:13px;padding:8px 10px}.heroInner{padding:20px 18px 28px}.hero h2{font-size:29px}.hero:before{background:linear-gradient(90deg,#e9f1def5,#e9f1deb3 52%,transparent)}.metrics{grid-template-columns:repeat(2,1fr);gap:9px}.metric{padding:13px}.panel{padding:16px}.weather strong{font-size:58px}.hero{background-position:63% center}.sectionHead h2{font-size:20px}.small{font-size:12px}.calendarHead{gap:3px}.calendarHead select,.calendarHead button{padding:6px}.dataflag{font-size:11px}.eyebrow{font-size:10px}.sectionHead{gap:7px}}
 .archiveModes{display:inline-flex;gap:3px;padding:3px;background:#edf1e8;border-radius:9px;margin-top:16px}.archiveModes button{padding:8px 13px;border:0;background:transparent;font-size:14px;font-weight:600}.archiveModes [aria-pressed=true]{background:#244a38;color:white}#comparison{border-top:1px solid #dce1d6;margin-top:18px;padding-top:16px;scroll-margin-top:12px}#comparison h3{margin:0 0 12px;font-size:18px}.compareTable{overflow-x:auto}.compareTable table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}.compareTable th,.compareTable td{padding:9px 5px;text-align:right;border-bottom:1px solid #e6ebe2}.compareTable th:first-child{text-align:left}.compareTable thead th{background:#f4f6ef;color:#536851;font-size:13px}.compareTable th small{display:block;font-weight:400}.compareTable .picked{background:#edf4e9}.compareTable td[colspan]{text-align:center;color:#617364}.compareTable tbody small{display:block;font-size:11px;font-weight:400}#compareRetry{padding:7px 12px}@media(max-width:480px){.compareTable th,.compareTable td{padding:9px 3px}.compareTable thead th{font-size:12px}.compareTable table{font-size:14px}}
+/* Forecast, settings and weather-dependent artwork */
+.bar{gap:clamp(16px,4vw,55px)}
+nav button{white-space:nowrap}
+#forecast{margin-bottom:36px}
+.forecastModes{margin-top:0;flex-wrap:wrap}
+#forecastDays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}
+.forecastDay{border:1px solid #dce1d6;border-radius:12px;padding:16px;background:#f8faf5}
+.forecastDay h2{font-size:18px}
+.forecastCondition{margin:8px 0}
+.forecastDay dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0;font-size:14px}
+.forecastDay dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#forecastRetry,#closeSettings{padding:5px 11px}
+#forecastRetry{margin-top:12px}
+.themeSetting{display:flex;align-items:center;justify-content:space-between;margin-top:22px;gap:12px}
+.themeSetting select{padding:6px 12px;border:1px solid #aeb9af;border-radius:7px}
+.heroScene{position:absolute;inset:0;container-type:size;overflow:hidden}
+.hero[data-weather]:not([data-weather=""]) .heroScene::before{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:max(100cqw,150cqh);aspect-ratio:3/2;
+  background:url(mtb-weather.webp) var(--weather-position) / 200% 200% no-repeat
+}
+.hero[data-weather=sunny]{--weather-position:left top}
+.hero[data-weather=cloudy]{--weather-position:right top}
+.hero[data-weather=rain]{--weather-position:left bottom}
+.hero[data-weather=snow]{--weather-position:right bottom}
+.hero::before{z-index:1;pointer-events:none}
+.heroInner,.dataflag{z-index:2}
+
+:root[data-theme=dark]{color-scheme:dark;--dark-bg:#101a16;--dark-panel:#192823;--dark-control:#23362e;--dark-border:#3a5146;--dark-text:#e7f2eb;--dark-muted:#b2c7ba}
+[data-theme=dark] body{background:var(--dark-bg);color:var(--dark-text)}
+[data-theme=dark] header{background:#10241b}
+[data-theme=dark] :is(.metric,.panel,dialog,.forecastDay){background:var(--dark-panel);border-color:var(--dark-border)}
+[data-theme=dark] :is(button,input,select,.pill,.archiveModes,.compareTable thead th){background:var(--dark-control);color:var(--dark-text);border-color:var(--dark-border)}
+[data-theme=dark] :is(nav button,.archiveModes button){background:transparent}
+[data-theme=dark] :is(button:hover,nav button.active,.archiveModes [aria-pressed=true],#calendar .selected,.compareTable .picked){background:#355d4a;color:#fff}
+[data-theme=dark] :is(.eyebrow,.sectionHead>i,.metric .label,.detail,.region,.weather small,.small,footer,.panel p,.location small,.hour span:first-child,.hour small,#calendar b,.compareTable td[colspan]){color:var(--dark-muted)}
+[data-theme=dark] :is(.hour,.hero,#comparison,.compareTable th,.compareTable td){border-color:var(--dark-border)}
+[data-theme=dark] .hero::before{background:linear-gradient(90deg,#12221a 0%,#12221aeb 24%,#12221a66 58%,transparent 86%)}
+[data-theme=dark] .dataflag{background:#192823ed;color:var(--dark-text)}
+@media(max-width:900px){.bar{height:auto;flex-wrap:wrap;gap:4px;padding-top:10px}.bar nav{order:2;width:100%;height:auto;flex-wrap:wrap;margin:5px 0 7px;justify-content:flex-start}.header-end{margin-left:auto}}
+@media(max-width:480px){nav button{padding:7px 8px;gap:4px}nav button svg{width:16px;height:16px}}

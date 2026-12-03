@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Radwetter
+Comment=Tourenwetter und Wetterarchiv
+Exec=radwetter
+Icon=radwetter
+StartupWMClass=radwetter
+Categories=Utility;
+Terminal=false

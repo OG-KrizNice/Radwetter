@@ -63,7 +63,16 @@ func run() error {
 	server := http.Server{Handler: http.FileServer(http.FS(files)), ReadHeaderTimeout: 5 * time.Second}
 	go server.Serve(listener)
 	defer server.Close()
-	return exec.Command(browserPath, "--user-data-dir="+filepath.Join(folder, "Browserprofil"), "--no-first-run", "--no-default-browser-check", "--disable-background-mode", "--app=http://"+address+"/").Run()
+	args := []string{"--user-data-dir=" + filepath.Join(folder, "Browserprofil"), "--no-first-run", "--no-default-browser-check", "--disable-background-mode", "--app=http://" + address + "/"}
+	if runtime.GOOS == "linux" {
+		args = append(args, "--class=radwetter")
+	}
+	command := exec.Command(browserPath, args...)
+	if err := command.Start(); err != nil {
+		return err
+	}
+	setWindowIcon(command.Process.Pid)
+	return command.Wait()
 }
 func main() {
 	if err := run(); err != nil {

@@ -28,6 +28,7 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: sudo apt-get update && sudo apt-get install -y binutils-mingw-w64-x86-64
       - run: python3 scripts/desktop.py
       - name: Android mit persönlichem Schlüssel oder als Testversion bauen
         env:
@@ -41,7 +42,7 @@ jobs:
           else
             python3 scripts/android.py
           fi
-      - run: tar -C out -czf out/Radwetter-Linux-x64.tar.gz Radwetter-Linux-x64
+      - run: tar -czf out/Radwetter-Linux-x64.tar.gz -C out Radwetter-Linux-x64 -C ../scripts install-linux.sh radwetter.desktop -C ../dist icon.png
       - uses: actions/upload-artifact@v4
         with:
           name: Radwetter-Pakete
