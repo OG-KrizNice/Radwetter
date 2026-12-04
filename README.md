@@ -17,7 +17,7 @@
 
 ## Programme herunterladen
 
-Die aktuellen Desktop- und Android-Pakete werden im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases) veröffentlicht. Für Windows wird Edge oder Chrome benötigt. Wenn in GitHub Actions kein persönlicher Android-Signierschlüssel hinterlegt ist, wird die APK mit einer eigenen Paket-ID erstellt und kann neben der persönlichen Android-Version installiert werden. Für reguläre Updates muss dieselbe Paket-ID und derselbe private Signierschlüssel verwendet werden.
+Die aktuellen Pakete stehen im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases). Für Windows wird Edge oder Chrome benötigt. Eine Android-APK wird veröffentlicht, sobald GitHub Actions mit dem dauerhaften Schlüssel und dem geprüften Zertifikat bauen kann.
 
 ## Lokal starten und bauen
 
@@ -39,6 +39,6 @@ Android-Builds benötigen JDK 17 oder neuer, Android SDK Platform 35 und Build T
 py -3 scripts/android.py
 ```
 
-Das erzeugt `out/Radwetter-Test.apk`. Für dauerhafte Android-Updates muss die Release-APK mit demselben privaten Signierschlüssel gebaut werden. Den Schlüssel und das Passwort außerhalb des Git-Repositories aufbewahren. Ohne Release-Schlüssel erstellt GitHub Actions eine Test-APK.
+Das erzeugt `out/Radwetter-Test.apk`. Für dauerhafte Android-Updates muss die Release-APK mit demselben privaten Signierschlüssel gebaut werden. Den Schlüssel und das Passwort außerhalb des Git-Repositories aufbewahren. Für GitHub Actions die Secrets `RADWETTER_KEYSTORE_BASE64` und `RADWETTER_PASSWORD` sowie die Variable `RADWETTER_CERT_SHA256` mit dem Fingerabdruck der bisherigen APK hinterlegen. Bei Bedarf `RADWETTER_ALIAS` und `RADWETTER_PACKAGE_ID` an die bisherige Installation anpassen.
 
 GitHub Actions baut alle Plattformpakete. Für eine Veröffentlichung den Workflow **Radwetter bauen** auf `main` starten und **GitHub-Release veröffentlichen** aktivieren.

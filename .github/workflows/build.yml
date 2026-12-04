@@ -58,17 +58,20 @@ jobs:
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - run: sudo apt-get update && sudo apt-get install -y binutils-mingw-w64-x86-64 gcc-mingw-w64-x86-64-posix
       - run: python3 scripts/desktop.py
-      - name: Android mit persönlichem Schlüssel oder als Testversion bauen
+      - name: Android mit dauerhaftem Schlüssel bauen
         env:
           SIGNING_KEY: ${{ secrets.RADWETTER_KEYSTORE_BASE64 }}
           RADWETTER_PASSWORD: ${{ secrets.RADWETTER_PASSWORD }}
+          RADWETTER_ALIAS: ${{ vars.RADWETTER_ALIAS || 'radwetter' }}
+          RADWETTER_PACKAGE_ID: ${{ vars.RADWETTER_PACKAGE_ID || 'de.radwetter.app' }}
+          RADWETTER_CERT_SHA256: ${{ vars.RADWETTER_CERT_SHA256 }}
         run: |
           if [ -n "$SIGNING_KEY" ]; then
             export RADWETTER_KEYSTORE="$RUNNER_TEMP/radwetter.p12"
             printf '%s' "$SIGNING_KEY" | base64 --decode > "$RADWETTER_KEYSTORE"
             python3 scripts/android.py --release
           else
-            python3 scripts/android.py
+            echo 'Kein dauerhafter Android-Signierschlüssel hinterlegt. Es wird keine Release-APK erstellt.'
           fi
       - run: tar -czf out/Radwetter-Linux-x64.tar.gz -C out Radwetter-Linux-x64 -C ../scripts install-linux.sh radwetter.desktop -C ../dist icon.png
       - uses: actions/upload-artifact@v4
@@ -99,17 +102,24 @@ jobs:
         run: |
           test -s packages/Radwetter-Windows-x64.exe
           test -s packages/Radwetter-Linux-x64.tar.gz
-          test -s packages/Radwetter.apk || test -s packages/Radwetter-Test.apk
-          if [ -f packages/Radwetter-Test.apk ] && [ ! -f packages/Radwetter.apk ]; then
-            mv packages/Radwetter-Test.apk packages/Radwetter.apk
+          assets=(packages/Radwetter-Windows-x64.exe packages/Radwetter-Linux-x64.tar.gz)
+          android_note='Android: Das Update benötigt noch den ursprünglichen Signierschlüssel.'
+          if [ -s packages/Radwetter.apk ]; then
+            assets+=(packages/Radwetter.apk)
+            android_note='Android: Radwetter.apk wurde mit dem hinterlegten dauerhaften Schlüssel signiert.'
           fi
-          gh release create "v$VERSION" packages/*.exe packages/*.apk packages/*.tar.gz \
-            --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<'NOTES'
-          - Beobachtung lässt sich unter Android und Windows wieder öffnen. Änderungen zum vorherigen Prognosestand werden für Morgen, Mittag und Abend angezeigt.
-          - Voraussichtlich zeigt standardmäßig die nächsten zehn Tage. Die neue Option zeigt 16 Tage einschließlich heute.
-          - Wetterabhängige Tourhinweise zu Regen, Nebel, Wind und passender Kleidung.
-          - Prognoseübersicht, Wetterarchiv, Dunkelmodus und wetterabhängige MTB-Motive.
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            test -s packages/Radwetter.apk
+            tag_sha=$(gh api "repos/$GH_REPO/commits/v$VERSION" --jq .sha)
+            test "$tag_sha" = "$GITHUB_SHA"
+            gh release upload "v$VERSION" packages/Radwetter.apk
+            gh release edit "v$VERSION" --notes "Wetterübersicht: aktuelle Werte und Tagesprognose werden unabhängig geladen. $android_note"
+            exit 0
+          fi
+          gh release create "v$VERSION" "${assets[@]}" \
+            --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
+          - Wetterübersicht lädt aktuelle Werte und Tagesprognose unabhängig.
+          - Das Wetterarchiv fragt nur unterstützte Stundenwerte ab.
 
-          Die Android-Datei heißt Radwetter.apk. Wenn keine persönlichen Signierschlüssel in GitHub Actions hinterlegt sind, wird sie mit einer eigenen Paket-ID gebaut und kann neben einer vorhandenen Installation getestet werden.
-          Für Updates einer Release-Installation ist derselbe private Signierschlüssel erforderlich.
+          $android_note
           NOTES

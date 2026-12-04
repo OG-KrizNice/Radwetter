@@ -2,6 +2,7 @@
 import argparse
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -52,7 +53,10 @@ with tempfile.TemporaryDirectory() as tmp:
     classes = work / "classes"
     classes.mkdir()
     run("aapt2", "compile", "--dir", android / "res", "-o", compiled)
-    variant = [] if args.release else ["--rename-manifest-package", "de.radwetter.app.test2"]
+    package_id = env.get("RADWETTER_PACKAGE_ID", "de.radwetter.app") if args.release else "de.radwetter.app.test2"
+    if package_id not in {"de.radwetter.app", "de.radwetter.app.test2"}:
+        raise SystemExit("Unbekannte Radwetter-Paket-ID.")
+    variant = [] if package_id == "de.radwetter.app" else ["--rename-manifest-package", package_id]
     run("aapt2", "link", "-o", apk, "-I", platform, "--manifest", android / "AndroidManifest.xml",
         "-A", ROOT / "dist", *variant, compiled)
     run("javac", "--release", "8", "-classpath", platform, "-d", classes, *android.rglob("*.java"))
@@ -64,6 +68,19 @@ with tempfile.TemporaryDirectory() as tmp:
     signed = work / "signed.apk"
     run("apksigner", "sign", "--ks", store, "--ks-key-alias", alias, "--ks-pass",
         "env:RADWETTER_PASSWORD", "--out", signed, aligned)
-    run("apksigner", "verify", "--verbose", signed)
+    if args.release:
+        fingerprint = re.sub(r"[:\s]", "", env.get("RADWETTER_CERT_SHA256", "")).lower()
+        if not re.fullmatch(r"[a-f0-9]{64}", fingerprint):
+            raise SystemExit("RADWETTER_CERT_SHA256 muss den SHA-256-Fingerabdruck der bisherigen APK enthalten.")
+        apksigner = shutil.which("apksigner", path=str(tools) + os.pathsep + env["PATH"])
+        verification = subprocess.check_output(
+            [apksigner, "verify", "--print-certs", str(signed)], text=True, env=env)
+        certificates = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]{64})\s*$",
+                                  verification, re.MULTILINE)
+        if [cert.lower() for cert in certificates] != [fingerprint]:
+            raise SystemExit("Die APK-Signatur passt nicht zur bisherigen Installation.")
+        print("APK-Signatur stimmt mit dem hinterlegten Zertifikat überein.")
+    else:
+        run("apksigner", "verify", "--verbose", signed)
     shutil.copyfile(signed, output)
 print(output)
