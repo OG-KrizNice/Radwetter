@@ -97,10 +97,10 @@ jobs:
           test -s packages/Radwetter.apk || test -s packages/Radwetter-Test.apk
           gh release create "v$VERSION" packages/*.exe packages/*.apk packages/*.tar.gz \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<'NOTES'
-          - Vorhersage für morgen, die nächsten drei Tage und die nächsten zehn Tage.
-          - Wolfsburg als Startort, Dunkelmodus und vier wetterabhängige MTB-Motive.
-          - Radwetter-Icon und Versionsanzeige mit manueller GitHub-Update-Prüfung.
+          - Beobachtung: Prognosestände je Ort und Tourdatum speichern und Morgen, Mittag und Abend vergleichen.
+          - Wetterabhängige Tourhinweise zu Regen, Nebel, Wind und passender Kleidung.
+          - Prognoseübersicht, Wetterarchiv, Dunkelmodus und wetterabhängige MTB-Motive.
 
-          Eine mitgelieferte Radwetter-Test.apk ist eine Testversion. Für Updates
-          einer vorhandenen Android-Installation ist derselbe Signierschlüssel erforderlich.
+          Die mitgelieferte Radwetter-Test.apk ist eine Testversion mit eigener Paket-ID.
+          Für Updates einer Release-Installation ist derselbe private Signierschlüssel erforderlich.
           NOTES

@@ -1,1 +1,42 @@
+# Radwetter
 
+## Kurzbeschreibung
+
+**Deutsch:** Radwetter hilft bei der Tourenplanung. Es zeigt Wetter und Tagesverlauf für gespeicherte Orte, bietet ein Zehnjahresarchiv und vergleicht Prognosestände für einen ausgewählten Tourtag. Die Beobachtungsstände werden lokal auf dem Gerät gespeichert. Wetterhinweise geben praktische Empfehlungen zu Regen, Nebel, Wind und Kleidung.
+
+**English:** Radwetter helps you plan cycling trips. It shows the weather and daily forecast for saved places, includes a ten-year archive, and tracks forecast snapshots for a selected trip date. Observation snapshots are stored locally on your device. Weather tips provide practical guidance about rain, fog, wind, and clothing.
+
+## Release 1.2.0
+
+- Neuer Tab **Beobachtung**: Ort und Tourdatum auswählen, Prognosestände beim Öffnen oder manuellen Aktualisieren speichern und die Werte für Morgen, Mittag und Abend vergleichen.
+- Stündliche Übersicht mit Temperatur, Niederschlag, Regenwahrscheinlichkeit, Wind und Böen.
+- Wetterabhängige Tourhinweise auf der Startseite.
+- Die Prognosebeobachtung reicht bis zu 16 Tage in die Zukunft; gespeichert werden nur unterschiedliche Prognosestände.
+
+## Programme herunterladen
+
+Die aktuellen Desktop- und Android-Testpakete werden im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases) veröffentlicht. Für Windows wird Edge oder Chrome benötigt. Die Test-APK kann neben der persönlichen Android-Version installiert werden. Eine Test-APK ist mit einem Tests-Schlüssel signiert und ersetzt keine Release-Installation.
+
+## Lokal starten und bauen
+
+Die Web-Oberfläche liegt in `dist/`. Zum lokalen Anzeigen Python 3 verwenden:
+
+```text
+py -3 -m http.server 3000 --bind 127.0.0.1 --directory dist
+```
+
+Desktop-Builds benötigen Go 1.22 oder neuer und Python 3:
+
+```text
+py -3 scripts/desktop.py
+```
+
+Android-Builds benötigen JDK 17 oder neuer, Android SDK Platform 35 und Build Tools 35.0.0:
+
+```text
+py -3 scripts/android.py
+```
+
+Das erzeugt `out/Radwetter-Test.apk`. Für dauerhafte Android-Updates muss die Release-APK mit demselben privaten Signierschlüssel gebaut werden. Den Schlüssel und das Passwort außerhalb des Git-Repositories aufbewahren. Ohne Release-Schlüssel erstellt GitHub Actions eine Test-APK.
+
+GitHub Actions baut alle Plattformpakete. Für eine Veröffentlichung den Workflow **Radwetter bauen** auf `main` starten und **GitHub-Release veröffentlichen** aktivieren.

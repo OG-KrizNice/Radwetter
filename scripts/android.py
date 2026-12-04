@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
     classes = work / "classes"
     classes.mkdir()
     run("aapt2", "compile", "--dir", android / "res", "-o", compiled)
-    variant = [] if args.release else ["--rename-manifest-package", "de.radwetter.app.test"]
+    variant = [] if args.release else ["--rename-manifest-package", "de.radwetter.app.test2"]
     run("aapt2", "link", "-o", apk, "-I", platform, "--manifest", android / "AndroidManifest.xml",
         "-A", ROOT / "dist", *variant, compiled)
     run("javac", "--release", "8", "-classpath", platform, "-d", classes, *android.rglob("*.java"))
