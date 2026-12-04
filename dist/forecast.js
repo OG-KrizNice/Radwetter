@@ -7,7 +7,7 @@
   const retry = $('#forecastRetry');
   const fields = ['weather_code', 'temperature_2m_min', 'temperature_2m_max',
     'precipitation_sum', 'wind_speed_10m_max', 'wind_gusts_10m_max'];
-  let count = 1;
+  let count = 10;
   let request = 0;
   let current = null;
 
@@ -22,7 +22,8 @@
   }
 
   function draw() {
-    const cards = (current?.days || []).slice(0, count).map(day => {
+    const days = (current?.days || []).filter(day => count === 16 || day.date > current.day);
+    const cards = days.slice(0, count).map(day => {
       const card = document.createElement('article');
       card.className = 'forecastDay';
       const title = document.createElement('h2');
@@ -62,7 +63,7 @@
     retry.hidden = true;
     const params = new URLSearchParams({
       latitude: place.lat, longitude: place.lon, timezone: place.tz || 'auto',
-      forecast_days: '11', daily: fields.join(',')
+      forecast_days: '16', daily: fields.join(',')
     });
     try {
       const {daily} = await json('https://api.open-meteo.com/v1/forecast?' + params);
@@ -70,7 +71,7 @@
       const days = daily.time.map((date, index) => {
         const [code, min, max, rain, wind, gust] = fields.map(field => daily[field]?.[index]);
         return {date, code, min, max, rain, wind, gust};
-      }).filter(entry => entry.date > day).slice(0, 10);
+      }).filter(entry => entry.date >= day);
       if (!days.length) throw Error('Keine Vorhersagetage');
       current = {day, days, stamp: new Date().toLocaleString('de-DE')};
       save(cacheKey, current);

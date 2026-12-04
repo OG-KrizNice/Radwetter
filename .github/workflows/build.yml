@@ -23,6 +23,11 @@ jobs:
             echo 'GIT_DEFAULT_HASH=sha256' >> "$GITHUB_ENV"
           fi
       - uses: actions/checkout@v4
+      - name: JavaScript der App prüfen
+        run: |
+          for script in dist/*.js; do
+            node --check "$script" || exit 1
+          done
       - name: Paketversion prüfen
         id: version
         shell: bash
@@ -100,7 +105,8 @@ jobs:
           fi
           gh release create "v$VERSION" packages/*.exe packages/*.apk packages/*.tar.gz \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<'NOTES'
-          - Beobachtung: Prognosestände je Ort und Tourdatum speichern und Morgen, Mittag und Abend vergleichen.
+          - Beobachtung lässt sich unter Android und Windows wieder öffnen. Änderungen zum vorherigen Prognosestand werden für Morgen, Mittag und Abend angezeigt.
+          - Voraussichtlich zeigt standardmäßig die nächsten zehn Tage. Die neue Option zeigt 16 Tage einschließlich heute.
           - Wetterabhängige Tourhinweise zu Regen, Nebel, Wind und passender Kleidung.
           - Prognoseübersicht, Wetterarchiv, Dunkelmodus und wetterabhängige MTB-Motive.
 

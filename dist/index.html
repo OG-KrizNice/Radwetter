@@ -8,9 +8,10 @@
 <section class="panel" id="archive"><div class="panelhead"><div class="sectionHead"><i data-i="calendar"></i><h2>Wetterarchiv</h2></div><span class="pill">10 Jahre</span></div><div class="archiveModes" role="group" aria-label="Archivansicht"><button id="singleMode" aria-pressed="true">Einzelner Tag</button><button id="compareMode" aria-pressed="false">Jahresvergleich</button></div><p id="archiveHint">Wähle einen Tag für die Wetterübersicht.</p><div class="calendarHead"><button id="prev" aria-label="Vorheriger Monat">‹</button><select id="month" aria-label="Monat"></select><select id="year" aria-label="Jahr"></select><button id="next" aria-label="Nächster Monat">›</button><button id="today">Heute</button></div><div id="calendar"></div><section id="comparison" hidden aria-labelledby="compareTitle"><h3 id="compareTitle"></h3><div class="compareTable"><table><thead><tr><th scope="col">Jahr</th><th scope="col">Min./Max.<small>°C</small></th><th scope="col">Niederschlag<small>mm</small></th><th scope="col">Wind max.<small>km/h</small></th><th scope="col">Böen max.<small>km/h</small></th></tr></thead><tbody id="compareBody"></tbody></table></div><p role="status" id="compareStatus"></p><button id="compareRetry" hidden>Erneut laden</button></section></section><footer id="source"></footer></div>
 <section id="forecast" class="panel" hidden aria-label="Wettervorhersage">
   <div class="archiveModes forecastModes" role="group" aria-label="Vorhersagezeitraum">
-    <button data-days="1" aria-pressed="true">Morgen</button>
+    <button data-days="1" aria-pressed="false">Morgen</button>
     <button data-days="3" aria-pressed="false">Nächste 3 Tage</button>
-    <button data-days="10" aria-pressed="false">Nächste 10 Tage</button>
+    <button data-days="10" aria-pressed="true">Nächste 10 Tage</button>
+    <button data-days="16" aria-pressed="false">16 Tage inkl. heute</button>
   </div>
   <p id="forecastStatus" role="status"></p><div id="forecastDays"></div>
   <button id="forecastRetry" hidden>Erneut laden</button>
