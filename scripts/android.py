@@ -51,15 +51,18 @@ with tempfile.TemporaryDirectory() as tmp:
     compiled = work / "resources.zip"
     apk = work / "unsigned.apk"
     classes = work / "classes"
+    generated = work / "generated"
     classes.mkdir()
+    generated.mkdir()
     run("aapt2", "compile", "--dir", android / "res", "-o", compiled)
     package_id = env.get("RADWETTER_PACKAGE_ID", "de.radwetter.app") if args.release else "de.radwetter.app.test2"
     if package_id not in {"de.radwetter.app", "de.radwetter.app.test2"}:
         raise SystemExit("Unbekannte Radwetter-Paket-ID.")
     variant = [] if package_id == "de.radwetter.app" else ["--rename-manifest-package", package_id]
     run("aapt2", "link", "-o", apk, "-I", platform, "--manifest", android / "AndroidManifest.xml",
-        "-A", ROOT / "dist", *variant, compiled)
-    run("javac", "--release", "8", "-classpath", platform, "-d", classes, *android.rglob("*.java"))
+        "-A", ROOT / "dist", "--java", generated, "--custom-package", "de.radwetter.app", *variant, compiled)
+    run("javac", "--release", "8", "-encoding", "UTF-8", "-classpath", platform, "-d", classes,
+        *android.rglob("*.java"), *generated.rglob("*.java"))
     run("d8", "--min-api", "26", "--lib", platform, "--output", work, *classes.rglob("*.class"))
     with zipfile.ZipFile(apk, "a") as archive:
         archive.write(work / "classes.dex", "classes.dex")

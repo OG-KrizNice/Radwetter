@@ -27,6 +27,12 @@
 
 Die aktuellen Pakete stehen im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases). Für Windows wird Edge oder Chrome benötigt. Eine Android-APK wird veröffentlicht, sobald GitHub Actions mit dem dauerhaften Schlüssel und dem geprüften Zertifikat bauen kann.
 
+## Android-Widgets
+
+Im Android-Startbildschirm unter **Widgets → Radwetter** stehen **Heute (2 × 2)** und **Heute + 3 Tage (5 × 2)** bereit. In Radwetter den gewünschten Ort auswählen und in den Einstellungen **Aktuellen Ort für Widgets speichern** antippen. Beide Widgets nutzen diesen festen Ort unabhängig von der späteren Ortsauswahl in der App. Ohne Änderung gilt Wolfsburg. Android entscheidet, wann die angeforderte Aktualisierung (alle 30 Minuten) tatsächlich ausgeführt wird.
+
+Andere Android-Apps können die Wetterübersicht mit einem `ACTION_VIEW`-Intent für `radwetter://weather/today` öffnen. Das setzt voraus, dass die andere App benutzerdefinierte Links unterstützt.
+
 ## Lokal starten und bauen
 
 Die Web-Oberfläche liegt in `dist/`. Zum lokalen Anzeigen Python 3 verwenden:

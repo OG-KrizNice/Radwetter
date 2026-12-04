@@ -96,5 +96,14 @@
   setTheme(read('rw-theme', 'light') === 'dark' ? 'dark' : 'light');
   theme.onchange = () => { setTheme(theme.value); save('rw-theme', theme.value); };
   $('#settingsButton').onclick = () => settings.showModal();
+  if (new URLSearchParams(location.search).get('android') === '1') {
+    $('#widgetSetting').hidden = false;
+    $('#setWidgetPlace').onclick = () => {
+      const locationParams = new URLSearchParams({
+        name: place.name, lat: place.lat, lon: place.lon, tz: place.tz || 'Europe/Berlin'
+      });
+      location.href = '/widget-place?' + locationParams;
+    };
+  }
   $('#closeSettings').onclick = () => settings.close();
 }

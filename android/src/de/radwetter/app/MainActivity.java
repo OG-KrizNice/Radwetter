@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.webkit.*;
 import android.net.Uri;
 import java.io.IOException;
@@ -51,6 +52,17 @@ public final class MainActivity extends Activity {
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
+                if (HOST.equals(url.getHost()) && "/widget-place".equals(url.getPath())) {
+                    if (request.isForMainFrame() && "https".equals(url.getScheme())) {
+                        try {
+                            String name = WeatherWidget.setPlace(MainActivity.this, url);
+                            Toast.makeText(MainActivity.this, "Widget-Ort: " + name, Toast.LENGTH_SHORT).show();
+                        } catch (RuntimeException invalid) {
+                            Toast.makeText(MainActivity.this, "Widget-Ort konnte nicht gespeichert werden.", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                    return true;
+                }
                 if (HOST.equals(url.getHost())) return false;
                 if (request.isForMainFrame() && "https".equals(url.getScheme()) &&
                     "github.com".equals(url.getHost()) &&
@@ -78,6 +90,15 @@ public final class MainActivity extends Activity {
                     null, new ByteArrayInputStream(new byte[0]));
             }
         });
-        page.loadUrl("https://" + HOST + "/index.html");
+        page.loadUrl("https://" + HOST + "/index.html?android=1");
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        Uri target = intent.getData();
+        if (Intent.ACTION_VIEW.equals(intent.getAction()) && target != null &&
+                "radwetter://weather/today".equals(target.toString())) {
+            page.evaluateJavascript("document.querySelector('nav [data-home]').click()", null);
+        }
     }
 }
