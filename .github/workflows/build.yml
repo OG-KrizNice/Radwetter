@@ -119,9 +119,9 @@ jobs:
           fi
           gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
-          - Neues Regenradar mit automatisch laufender Zeitleiste, Pause und drei Kartenausschnitten. Die Karte startet auf Zoomstufe 14.
-          - Gespeicherte Orte direkt in der Wetterübersicht wechseln.
-          - Dezente Farbverläufe und ein rundes Fahrradlogo auch bei schmalen Fenstern.
+          - Android-Widgets für heute (2 × 2) und heute plus drei Tage (5 × 2), mit festem Wetterort.
+          - Im Regenradar einen Zeitpunkt auf der Zeitleiste wählen: Der Radarfilm springt dorthin und pausiert.
+          - Zahnrad für die Einstellungen, ein Downhillrad im Logo und dezente Verläufe in Grün und Gold.
 
           $android_note
           NOTES

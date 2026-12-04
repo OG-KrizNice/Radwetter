@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
@@ -28,6 +29,8 @@ public final class MainActivity extends Activity {
         viewport.addView(page, new FrameLayout.LayoutParams(-1, -1));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);
+            viewport.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(19, 51, 40), Color.rgb(40, 84, 65), Color.rgb(75, 96, 59)}));
             WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) {
                 controller.setSystemBarsAppearance(0,
@@ -41,7 +44,7 @@ public final class MainActivity extends Activity {
                 return WindowInsets.CONSUMED;
             });
         }
-        getWindow().setStatusBarColor(barColor);
+        getWindow().setStatusBarColor(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? Color.TRANSPARENT : barColor);
         getWindow().setNavigationBarColor(barColor);
         setContentView(viewport);
         viewport.requestApplyInsets();

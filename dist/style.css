@@ -53,10 +53,10 @@ nav button{white-space:nowrap}
 @media(min-width:1450px){.observationPage{max-width:1300px}}
 @media(max-width:760px){.observationPage{padding-left:16px;padding-right:16px}.periodGrid{grid-template-columns:1fr}.observationForm{align-items:stretch}.observationForm label{flex:1;min-width:140px}.observationForm .primaryAction{width:100%}.historyHeader{align-items:flex-start;flex-direction:column;gap:2px}}
 
-body{min-height:100vh;background:linear-gradient(155deg,#edf3e6,#f6f7f1 52%,#edf1e8)}
-header{background:linear-gradient(115deg,#17392c,#285441 65%,#386348)}
-[data-theme=dark] body{background:linear-gradient(155deg,#192b23,var(--dark-bg) 55%,#18261e)}
-[data-theme=dark] header{background:linear-gradient(115deg,#10241b,#204737 70%,#2d5039)}
+body{min-height:100vh;background:radial-gradient(ellipse at 93% 0%,#f3db8b54,transparent 37rem),radial-gradient(ellipse at 0% 40%,#c9e2c36b,transparent 48rem),linear-gradient(160deg,#ecf3e7,#f8f8ef 51%,#e7efe4)}
+header{background:linear-gradient(112deg,#133328,#285441 62%,#4b603b);box-shadow:inset 0 -1px #e6cb7266,0 6px 20px #16372b19}
+[data-theme=dark] body{background:radial-gradient(ellipse at 94% 0%,#a9883324,transparent 36rem),radial-gradient(ellipse at 0% 35%,#3b765035,transparent 48rem),linear-gradient(160deg,#192e24,var(--dark-bg) 54%,#142820)}
+[data-theme=dark] header{background:linear-gradient(112deg,#10241b,#204737 65%,#3c5033);box-shadow:inset 0 -1px #cfb66a55,0 6px 20px #0004}
 .bar{gap:clamp(12px,2vw,28px)}
 .brand,.brand span,.header-end{flex-shrink:0}
 .header-end{box-sizing:border-box;position:static}
@@ -74,7 +74,7 @@ nav button{padding-inline:10px}
 .radarZoom select{padding:7px 10px;border:1px solid #dce1d7;border-radius:8px;color:inherit}
 .radarControls button,#radarRetry{padding:7px 10px}
 .radarControls button{min-width:80px}
-.radarControls progress{width:100%;accent-color:#578162}
+.radarControls input[type=range]{width:100%;min-width:0;margin:0;padding:0;accent-color:#578162;cursor:pointer}.radarControls input[type=range]:disabled{cursor:default}
 #radarTime{grid-column:2/-1;text-align:center;font-weight:650}
 #radarMap{position:relative;max-width:650px;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#dce7df}
 .radarTiles{position:absolute;inset:0}
@@ -83,3 +83,7 @@ nav button{padding-inline:10px}
 .radarRain{opacity:.8}
 .radarMarker{position:absolute;width:15px;height:15px;border:2px solid white;border-radius:50%;background:#a82145;box-shadow:0 0 0 1px #461127;transform:translate(-50%,-50%)}
 .radarCredit a{color:inherit}
+
+#settingsButton svg{color:#edd378;flex-shrink:0}
+.dataflag{background:linear-gradient(115deg,#edf5e6f5,#f7edc9f5)}
+[data-theme=dark] .dataflag{background:linear-gradient(115deg,#1d382df5,#3d4028f5)}

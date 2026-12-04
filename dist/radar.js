@@ -59,6 +59,7 @@
     index = next;
     frames[index].element.hidden = false;
     progress.value = index;
+    progress.setAttribute('aria-valuetext', frames[index].label + ' Uhr Ortszeit');
     $('#radarTime').textContent = frames[index].label + ' Uhr · Ortszeit';
   }
 
@@ -83,6 +84,7 @@
     setPlaying(false);
     frames = [];
     index = 0;
+    progress.disabled = true;
     const mapZoom = Number(zoomSelect.value);
     const currentPlace = place;
     const timeZone = currentPlace.tz || 'Europe/Berlin';
@@ -142,7 +144,8 @@
       if (!frames.length) return;
       timeline.hidden = false;
       play.disabled = frames.length < 2;
-      progress.max = Math.max(1, frames.length - 1);
+      progress.max = frames.length - 1;
+      progress.disabled = frames.length < 2;
       $('#radarStart').textContent = frames[0].label;
       $('#radarEnd').textContent = frames.at(-1).label;
       drawFrame(0);
@@ -162,6 +165,12 @@
   retry.onclick = loadRadar;
   zoomSelect.onchange = loadRadar;
   play.onclick = () => setPlaying(!playing);
+  progress.addEventListener('pointerdown', () => setPlaying(false));
+  progress.addEventListener('input', () => {
+    if (progress.disabled) return;
+    setPlaying(false);
+    drawFrame(progress.valueAsNumber);
+  });
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('radwetter:place', () => {
     if (!section.hidden) loadRadar();
