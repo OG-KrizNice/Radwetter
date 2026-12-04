@@ -95,12 +95,15 @@ jobs:
           test -s packages/Radwetter-Windows-x64.exe
           test -s packages/Radwetter-Linux-x64.tar.gz
           test -s packages/Radwetter.apk || test -s packages/Radwetter-Test.apk
+          if [ -f packages/Radwetter-Test.apk ] && [ ! -f packages/Radwetter.apk ]; then
+            mv packages/Radwetter-Test.apk packages/Radwetter.apk
+          fi
           gh release create "v$VERSION" packages/*.exe packages/*.apk packages/*.tar.gz \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<'NOTES'
           - Beobachtung: Prognosestände je Ort und Tourdatum speichern und Morgen, Mittag und Abend vergleichen.
           - Wetterabhängige Tourhinweise zu Regen, Nebel, Wind und passender Kleidung.
           - Prognoseübersicht, Wetterarchiv, Dunkelmodus und wetterabhängige MTB-Motive.
 
-          Die mitgelieferte Radwetter-Test.apk ist eine Testversion mit eigener Paket-ID.
+          Die Android-Datei heißt Radwetter.apk. Wenn keine persönlichen Signierschlüssel in GitHub Actions hinterlegt sind, wird sie mit einer eigenen Paket-ID gebaut und kann neben einer vorhandenen Installation getestet werden.
           Für Updates einer Release-Installation ist derselbe private Signierschlüssel erforderlich.
           NOTES

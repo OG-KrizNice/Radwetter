@@ -1,208 +1,13 @@
-{
-  const section = $('#observation');
-  const tab = $('#observationTab');
-  const dateInput = $('#observationDate');
-  const status = $('#observationStatus');
-  const refresh = $('#captureObservation');
-  const fields = ['temperature_2m', 'apparent_temperature', 'precipitation_probability',
-    'precipitation', 'weather_code', 'wind_speed_10m', 'wind_gusts_10m'];
-  let busy = false;
-
-  function storeKey() { return 'rw-observation:' + key(place) + ':' + dateInput.value; }
-  function snapshots() { return read(storeKey(), []); }
-  function bounds() {
-    const min = localDay(place);
-    const maxDate = parse(min);
-    maxDate.setDate(maxDate.getDate() + 15);
-    dateInput.min = min;
-    dateInput.max = iso(maxDate);
-    if (!dateInput.value || dateInput.value < min || dateInput.value > dateInput.max) dateInput.value = min;
-    $('#observationPlace').textContent = place.name;
-  }
-  function mean(rows, field) {
-    const values = rows.map(row => row[field]).filter(Number.isFinite);
-    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
-  }
-  function max(rows, field) {
-    const values = rows.map(row => row[field]).filter(Number.isFinite);
-    return values.length ? Math.max(...values) : null;
-  }
-  function period(rows, name, start, end) {
-    const matches = rows.filter(row => {
-      const hour = Number(row.time.slice(0, 2));
-      return hour >= start && hour < end;
-    });
-    const codes = matches.map(row => row.code).filter(Number.isFinite);
-    const code = codes.length ? codes.reduce((a, b) => a + b, 0) / codes.length : null;
-    return {name, rows: matches, temp: mean(matches, 'temp'), rain: matches.reduce((sum, row) => sum + (row.rain || 0), 0),
-      probability: max(matches, 'prob'), wind: max(matches, 'wind'), gust: max(matches, 'gust'),
-      code: code == null ? null : codes.sort((a, b) => Math.abs(a - code) - Math.abs(b - code))[0]};
-  }
-  function periodsFor(snapshot) {
-    const rows = snapshot?.hours || [];
-    return [period(rows, 'Morgen', 6, 11), period(rows, 'Mittag', 11, 16), period(rows, 'Abend', 16, 22)];
-  }
-  function displayPeriods(snapshot) {
-    const cards = periodsFor(snapshot).map(item => {
-      const card = document.createElement('article');
-      card.className = 'periodCard';
-      const title = document.createElement('h3');
-      title.textContent = item.name;
-      const weather = document.createElement('div');
-      weather.className = 'periodWeather';
-      weather.append(weatherIcon(item.code), ' ' + label(item.code));
-      const facts = document.createElement('p');
-      facts.textContent = 'Ã˜ ' + number(item.temp) + ' Â°C Â· Regen ' + number(item.rain, 1) +
-        ' mm Â· Wind ' + number(item.wind) + ' km/h Â· BÃ¶en ' + number(item.gust) + ' km/h';
-      const probability = document.createElement('small');
-      probability.textContent = 'Regenwahrscheinlichkeit bis ' + number(item.probability) + ' %';
-      card.append(title, weather, facts, probability);
-      return card;
-    });
-    $('#observationPeriods').replaceChildren(...cards);
-  }
-  function displayHours(snapshot) {
-    const body = $('#observationHours');
-    const rows = (snapshot?.hours || []).map(row => {
-      const tr = document.createElement('tr');
-      const values = [row.time, label(row.code), number(row.temp) + ' Â°C',
-        number(row.prob) + ' % Â· ' + number(row.rain, 1) + ' mm',
-        number(row.wind) + ' km/h', number(row.gust) + ' km/h'];
-      values.forEach((value, index) => {
-        const td = document.createElement('td');
-        if (index === 0) td.className = 'timeCell';
-        if (index === 1) { td.append(weatherIcon(row.code), ' ' + value); }
-        else td.textContent = value;
-        tr.append(td);
-      });
-      return tr;
-    });
-    body.replaceChildren(...rows);
-  }
-  function displayHistory(items) {
-    const container = $('#observationHistory');
-    $('#observationCount').textContent = items.length + (items.length === 1 ? ' Stand' : ' StÃ¤nde');
-    const prior = items.length > 1 ? items[items.length - 2] : null;
-    const latest = items[items.length - 1];
-    if (prior && latest) {
-      const at = snapshot => snapshot.hours.find(row => row.time.startsWith('12:')) || snapshot.hours[12];
-      const oldNoon = at(prior), newNoon = at(latest);
-      const delta = Number.isFinite(oldNoon?.temp) && Number.isFinite(newNoon?.temp)
-        ? Math.round((newNoon.temp - oldNoon.temp) * 10) / 10 : null;
-      const rainDelta = Number.isFinite(prior.daily?.rain) && Number.isFinite(latest.daily?.rain)
-        ? Math.round((latest.daily.rain - prior.daily.rain) * 10) / 10 : null;
-      const parts = [];
-      if (delta != null) parts.push('Mittagstemperatur ' + (delta > 0 ? '+' : '') + number(delta, 1) + ' Â°C');
-      if (rainDelta != null) parts.push('Tagesregen ' + (rainDelta > 0 ? '+' : '') + number(rainDelta, 1) + ' mm');
-      $('#observationChange').textContent = 'Seit dem vorherigen Stand: ' + (parts.join(' Â· ') || 'Die Prognosewerte lassen sich nicht direkt vergleichen.');
-    } else {
-      $('#observationChange').textContent = items.length ? 'Beim nÃ¤chsten Besuch kannst du sehen, wie sich die Prognose verÃ¤ndert hat.' : 'Noch keine PrognosestÃ¤nde gespeichert.';
-    }
-    container.replaceChildren(...[...items].reverse().map((snapshot, reverseIndex) => {
-      const article = document.createElement('article');
-      article.className = 'historyItem';
-      const header = document.createElement('div');
-      header.className = 'historyHeader';
-      const heading = document.createElement('strong');
-      heading.textContent = reverseIndex === 0 ? 'Neueste Prognose' : 'Prognosestand';
-      const time = document.createElement('time');
-      time.dateTime = snapshot.capturedAt;
-      time.textContent = new Date(snapshot.capturedAt).toLocaleString('de-DE', {weekday:'short', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
-      const detail = document.createElement('p');
-      detail.textContent = label(snapshot.daily?.code) + ' Â· ' + number(snapshot.daily?.min) + 'â€“' +
-        number(snapshot.daily?.max) + ' Â°C Â· ' + number(snapshot.daily?.rain, 1) + ' mm Regen Â· BÃ¶en bis ' +
-        number(snapshot.daily?.gust) + ' km/h';
-      header.append(heading, time);
-      article.append(header, detail);
-      return article;
-    }));
-  }
-  function render(items) {
-    const latest = items[items.length - 1];
-    $('#observationStamp').textContent = latest ? 'Abgerufen ' + new Date(latest.capturedAt).toLocaleString('de-DE') : '';
-    $('#observationSummary').textContent = latest
-      ? label(latest.daily.code) + ' Â· TageshÃ¶chstwert ' + number(latest.daily.max) + ' Â°C Â· Tiefstwert ' +
-        number(latest.daily.min) + ' Â°C Â· ' + number(latest.daily.rain, 1) + ' mm Niederschlag Â· Windspitzen ' +
-        number(latest.daily.gust) + ' km/h'
-      : 'FÃ¼r diesen Tourtag gibt es noch keinen gespeicherten Prognosestand.';
-    displayPeriods(latest);
-    displayHours(latest);
-    displayHistory(items);
-  }
-  async function capture() {
-    if (busy) return;
-    bounds();
-    busy = true;
-    refresh.disabled = true;
-    status.textContent = 'Prognose wird abgerufen â€¦';
-    const params = new URLSearchParams({
-      latitude: place.lat, longitude: place.lon, timezone: place.tz || 'auto',
-      start_date: dateInput.value, end_date: dateInput.value,
-      daily: 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max',
-      hourly: fields.join(',')
-    });
-    try {
-      const result = await json('https://api.open-meteo.com/v1/forecast?' + params);
-      const hours = result.hourly.time.map((time, index) => ({
-        time: time.slice(11, 16), temp: result.hourly.temperature_2m[index],
-        feels: result.hourly.apparent_temperature[index], prob: result.hourly.precipitation_probability[index],
-        rain: result.hourly.precipitation[index], code: result.hourly.weather_code[index],
-        wind: result.hourly.wind_speed_10m[index], gust: result.hourly.wind_gusts_10m[index]
-      }));
-      const daily = Object.fromEntries([
-        ['code', 'weather_code'], ['min', 'temperature_2m_min'], ['max', 'temperature_2m_max'],
-        ['rain', 'precipitation_sum'], ['wind', 'wind_speed_10m_max'], ['gust', 'wind_gusts_10m_max']
-      ].map(([short, field]) => [short, result.daily[field]?.[0] ?? null]));
-      const items = snapshots();
-      const forecastData = JSON.stringify({hours, daily});
-      const previous = items.at(-1);
-      const unchanged = previous && JSON.stringify({hours: previous.hours, daily: previous.daily}) === forecastData;
-      if (!unchanged) {
-        items.push({capturedAt: new Date().toISOString(), targetDate: dateInput.value, hours, daily});
-        save(storeKey(), items.slice(-50));
-        status.textContent = 'Prognosestand gespeichert. Komm spÃ¤ter wieder, um die Entwicklung zu vergleichen.';
-      } else {
-        status.textContent = 'Seit dem letzten Stand hat sich die Prognose nicht verÃ¤ndert.';
-      }
-      render(items);
-    } catch {
-      const items = snapshots();
-      status.textContent = items.length ? 'Open-Meteo ist gerade nicht erreichbar. Deine gespeicherten StÃ¤nde bleiben verfÃ¼gbar.' : 'FÃ¼r dieses Datum ist momentan keine Prognose abrufbar.';
-      render(items);
-    } finally {
-      busy = false;
-      refresh.disabled = false;
-    }
-  }
-  function show() {
-    section.hidden = false;
-    $('#overview').hidden = true;
-    $('#forecast').hidden = true;
-    tab.classList.add('active');
-    $('#forecastTab').classList.remove('active');
-    $('nav [data-home]').classList.remove('active');
-    tab.setAttribute('aria-current', 'page');
-    $('#forecastTab').removeAttribute('aria-current');
-    $('nav [data-home]').removeAttribute('aria-current');
-    $('#pageTitle').textContent = 'Beobachtung';
-    bounds();
-    render(snapshots());
-    capture();
-    window.scrollTo({top:0, behavior:'smooth'});
-  }
-  function hide() { section.hidden = true; tab.classList.remove('active'); tab.removeAttribute('aria-current'); }
-  tab.addEventListener('click', show);
-  refresh.addEventListener('click', capture);
-  dateInput.addEventListener('change', () => { render(snapshots()); capture(); });
-  document.addEventListener('radwetter:place', () => {
-    bounds();
-    render(snapshots());
-    if (!section.hidden) capture();
-  });
-  $$('[data-home]').forEach(button => button.addEventListener('click', hide));
-  $('#forecastTab').addEventListener('click', hide);
-  $('nav [data-archive]').addEventListener('click', hide);
-  document.addEventListener('radwetter:archive', hide);
-  bounds();
-  render(snapshots());
-}
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßŸ{N‹Z–‹­¦ëeŠw¬Õì(€½¹ÍÐÍ•Ñ¥½¸€ô€ œ½‰Í•ÉÙ…Ñ¥½¸œ¤ì(€½¹ÍÐÑ…ˆ€ô€ œ½‰Í•ÉÙ…Ñ¥½¹Q…ˆœ¤ì(€½¹ÍÐ‘…Ñ•%¹ÁÕÐ€ô€ œ½‰Í•ÉÙ…Ñ¥½¹…Ñ”œ¤ì(€½¹ÍÐÍÑ…ÑÕÌ€ô€ œ½‰Í•ÉÙ…Ñ¥½¹MÑ…ÑÕÌœ¤ì(€½¹ÍÐÉ•™É•Í €ô€ œ…ÁÑÕÉ•=‰Í•ÉÙ…Ñ¥½¸œ¤ì(€½¹ÍÐ™¥•±‘Ì€ôlÑ•µÁ•É…ÑÕÉ•|É´œ°€…ÁÁ…É•¹Ñ}Ñ•µÁ•É…ÑÕÉ”œ°€ÁÉ•¥Á¥Ñ…Ñ¥½¹}ÁÉ½‰…‰¥±¥Ñäœ°(€€€€ÁÉ•¥Á¥Ñ…Ñ¥½¸œ°€Ý•…Ñ¡•É}½‘”œ°€Ý¥¹‘}ÍÁ••‘|ÄÁ´œ°€Ý¥¹‘}ÕÍÑÍ|ÄÁ´tì(€±•Ð‰ÕÍä€ô™…±Í”ì((€™Õ¹Ñ¥½¸ÍÑ½É•-•ä ¤ìÉ•ÑÕÉ¸€ÉÜµ½‰Í•ÉÙ…Ñ¥½¸èœ€¬­•ä¡Á±…”¤€¬€œèœ€¬‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”ìô(€™Õ¹Ñ¥½¸Í¹…ÁÍ¡½ÑÌ ¤ìÉ•ÑÕÉ¸É•…¡ÍÑ½É•-•ä ¤°mt¤ìô(€™Õ¹Ñ¥½¸‰½Õ¹‘Ì ¤ì(€€€½¹ÍÐµ¥¸€ô±½…±…ä¡Á±…”¤ì(€€€½¹ÍÐµ…á…Ñ”€ôÁ…ÉÍ”¡µ¥¸¤ì(€€€µ…á…Ñ”¹Í•Ñ…Ñ”¡µ…á…Ñ”¹•Ñ…Ñ” ¤€¬€ÄÔ¤ì(€€€‘…Ñ•%¹ÁÕÐ¹µ¥¸€ôµ¥¸ì(€€€‘…Ñ•%¹ÁÕÐ¹µ…à€ô¥Í¼¡µ…á…Ñ”¤ì(€€€¥˜€ …‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”ñð‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”€ðµ¥¸ñð‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”€ø‘…Ñ•%¹ÁÕÐ¹µ…à¤‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”€ôµ¥¸ì(€€€€ œ½‰Í•ÉÙ…Ñ¥½¹A±…”œ¤¹Ñ•áÑ½¹Ñ•¹Ð€ôÁ±…”¹¹…µ”ì(€ô(€™Õ¹Ñ¥½¸µ•…¸¡É½ÝÌ°™¥•±¤ì(€€€½¹ÍÐÙ…±Õ•Ì€ôÉ½ÝÌ¹µ…À¡É½Ü€ôøÉ½Ým™¥•±‘t¤¹™¥±Ñ•È¡9Õµ‰•È¹¥Í¥¹¥Ñ”¤ì(€€€É•ÑÕÉ¸Ù…±Õ•Ì¹±•¹Ñ €üÙ…±Õ•Ì¹É•‘Õ” ¡„°ˆ¤€ôø„€¬ˆ°€À¤€¼Ù…±Õ•Ì¹±•¹Ñ €è¹Õ±°ì(€ô(€™Õ¹Ñ¥½¸µ…à¡É½ÝÌ°™¥•±¤ì(€€€½¹ÍÐÙ…±Õ•Ì€ôÉ½ÝÌ¹µ…À¡É½Ü€ôøÉ½Ým™¥•±‘t¤¹™¥±Ñ•È¡9Õµ‰•È¹¥Í¥¹¥Ñ”¤ì(€€€É•ÑÕÉ¸Ù…±Õ•Ì¹±•¹Ñ €ü5…Ñ ¹µ…à ¸¸¹Ù…±Õ•Ì¤€è¹Õ±°ì(€ô(€™Õ¹Ñ¥½¸Á•É¥½¡É½ÝÌ°¹…µ”°ÍÑ…ÉÐ°•¹¤ì(€€€½¹ÍÐµ…Ñ¡•Ì€ôÉ½ÝÌ¹™¥±Ñ•È¡É½Ü€ôøì(€€€€€½¹ÍÐ¡½ÕÈ€ô9Õµ‰•È¡É½Ü¹Ñ¥µ”¹Í±¥” À°€È¤¤ì(€€€€€É•ÑÕÉ¸¡½ÕÈ€øôÍÑ…ÉÐ€˜˜¡½ÕÈ€ð•¹ì(€€€ô¤ì(€€€½¹ÍÐ½‘•Ì€ôµ…Ñ¡•Ì¹µ…À¡É½Ü€ôøÉ½Ü¹½‘”¤¹™¥±Ñ•È¡9Õµ‰•È¹¥Í¥¹¥Ñ”¤ì(€€€½¹ÍÐ½‘”€ô½‘•Ì¹±•¹Ñ €ü½‘•Ì¹É•‘Õ” ¡„°ˆ¤€ôø„€¬ˆ°€À¤€¼½‘•Ì¹±•¹Ñ €è¹Õ±°ì(€€€É•ÑÕÉ¸í¹…µ”°É½ÝÌèµ…Ñ¡•Ì°Ñ•µÀèµ•…¸¡µ…Ñ¡•Ì°€Ñ•µÀœ¤°É…¥¸èµ…Ñ¡•Ì¹É•‘Õ” ¡ÍÕ´°É½Ü¤€ôøÍÕ´€¬€¡É½Ü¹É…¥¸ñð€À¤°€À¤°(€€€€€ÁÉ½‰…‰¥±¥Ñäèµ…à¡µ…Ñ¡•Ì°€ÁÉ½ˆœ¤°Ý¥¹èµ…à¡µ…Ñ¡•Ì°€Ý¥¹œ¤°ÕÍÐèµ…à¡µ…Ñ¡•Ì°€ÕÍÐœ¤°(€€€€€½‘”è½‘”€ôô¹Õ±°€ü¹Õ±°€è½‘•Ì¹Í½ÉÐ ¡„°ˆ¤€ôø5…Ñ ¹…‰Ì¡„€´½‘”¤€´5…Ñ ¹…‰Ì¡ˆ€´½‘”¤¥lÁuôì(€ô(€™Õ¹Ñ¥½¸Á•É¥½‘Í½È¡Í¹…ÁÍ¡½Ð¤ì(€€€½¹ÍÐÉ½ÝÌ€ôÍ¹…ÁÍ¡½Ðü¹¡½ÕÉÌñðmtì(€€€É•ÑÕÉ¸mÁ•É¥½¡É½ÝÌ°€5½É•¸œ°€Ø°€ÄÄ¤°Á•É¥½¡É½ÝÌ°€5¥ÑÑ…œœ°€ÄÄ°€ÄØ¤°Á•É¥½¡É½ÝÌ°€‰•¹œ°€ÄØ°€ÈÈ¥tì(€ô(€™Õ¹Ñ¥½¸‘¥ÍÁ±…åA•É¥½‘Ì¡Í¹…ÁÍ¡½Ð¤ì(€€€½¹ÍÐ…É‘Ì€ôÁ•É¥½‘Í½È¡Í¹…ÁÍ¡½Ð¤¹µ…À¡¥Ñ•´€ôøì(€€€€€½¹ÍÐ…É€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð …ÉÑ¥±”œ¤ì(€€€€€…É¹±…ÍÍ9…µ”€ô€Á•É¥½‘…Éœì(€€€€€½¹ÍÐÑ¥Ñ±”€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð  Ìœ¤ì(€€€€€Ñ¥Ñ±”¹Ñ•áÑ½¹Ñ•¹Ð€ô¥Ñ•´¹¹…µ”ì(€€€€€½¹ÍÐÝ•…Ñ¡•È€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ‘¥Øœ¤ì(€€€€€Ý•…Ñ¡•È¹±…ÍÍ9…µ”€ô€Á•É¥½‘]•…Ñ¡•Èœì(€€€€€Ý•…Ñ¡•È¹¥¹Í•ÉÑ‘©…•¹Ñ!Q50 ‰•™½É••¹œ°Ý•…Ñ¡•É%½¸¡¥Ñ•´¹½‘”¤¤ì(€€€€€Ý•…Ñ¡•È¹…ÁÁ•¹ œ€œ€¬±…‰•°¡¥Ñ•´¹½‘”¤¤ì(€€€€€½¹ÍÐ™…ÑÌ€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Àœ¤ì(€€€€€™…ÑÌ¹Ñ•áÑ½¹Ñ•¹Ð€ô€Ÿ`€œ€¬¹Õµ‰•È¡¥Ñ•´¹Ñ•µÀ¤€¬€œƒ
+Áƒ
+ÜI••¸€œ€¬¹Õµ‰•È¡¥Ñ•´¹É…¥¸°€Ä¤€¬(€€€€€€€€œµ´ƒ
+Ü]¥¹€œ€¬¹Õµ‰•È¡¥Ñ•´¹Ý¥¹¤€¬€œ­´½ ƒ
+ÜÙ•¸€œ€¬¹Õµ‰•È¡¥Ñ•´¹ÕÍÐ¤€¬€œ­´½ œì(€€€€€½¹ÍÐÁÉ½‰…‰¥±¥Ñä€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Íµ…±°œ¤ì(€€€€€ÁÉ½‰…‰¥±¥Ñä¹Ñ•áÑ½¹Ñ•¹Ð€ô€I••¹Ý…¡ÉÍ¡•¥¹±¥¡­•¥Ð‰¥Ì€œ€¬¹Õµ‰•È¡¥Ñ•´¹ÁÉ½‰…‰¥±¥Ñä¤€¬€œ€”œì(€€€€€…É¹…ÁÁ•¹¡Ñ¥Ñ±”°Ý•…Ñ¡•È°™…ÑÌ°ÁÉ½‰…‰¥±¥Ñä¤ì(€€€€€É•ÑÕÉ¸…Éì(€€€ô¤ì(€€€€ œ½‰Í•ÉÙ…Ñ¥½¹A•É¥½‘Ìœ¤¹É•Á±…•¡¥±‘É•¸ ¸¸¹…É‘Ì¤ì(€ô(€™Õ¹Ñ¥½¸‘¥ÍÁ±…å!½ÕÉÌ¡Í¹…ÁÍ¡½Ð¤ì(€€€½¹ÍÐ‰½‘ä€ô€ œ½‰Í•ÉÙ…Ñ¥½¹!½ÕÉÌœ¤ì(€€€½¹ÍÐÉ½ÝÌ€ô€¡Í¹…ÁÍ¡½Ðü¹¡½ÕÉÌñðmt¤¹µ…À¡É½Ü€ôøì(€€€€€½¹ÍÐÑÈ€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð ÑÈœ¤ì(€€€€€½¹ÍÐÙ…±Õ•Ì€ômÉ½Ü¹Ñ¥µ”°±…‰•°¡É½Ü¹½‘”¤°¹Õµ‰•È¡É½Ü¹Ñ•µÀ¤€¬€œƒ
+Áœ°(€€€€€€€¹Õµ‰•È¡É½Ü¹ÁÉ½ˆ¤€¬€œ€”ƒ
+Ü€œ€¬¹Õµ‰•È¡É½Ü¹É…¥¸°€Ä¤€¬€œµ´œ°(€€€€€€€¹Õµ‰•È¡É½Ü¹Ý¥¹¤€¬€œ­´½ œ°¹Õµ‰•È¡É½Ü¹ÕÍÐ¤€¬€œ­´½ tì(€€€€€Ù…±Õ•Ì¹™½É…  ¡Ù…±Õ”°¥¹‘•à¤€ôøì(€€€€€€€½¹ÍÐÑ€ô‘½Õµ•¹Ð¹É•…Ñ•±•µ•¹Ð Ñœ¤ì(€€€€€€€¥˜€¡¥¹‘•à€ôôô€À¤Ñ¹±…ÍÍ9…µ”€ô€Ñ¥µ••±°œì(€€€€€€€¥˜€¡¥¹‘•à€ôôô€Ä¤ì(€€€€€€€€€Ñ¹¥¹Í•ÉÑ‘©…•¹Ñ!Q50 ‰•™½É••¹œ°Ý•…Ñ¡•É%½¸¡É½Ü¹½‘”¤¤ì(€€€€€€€€€Ñ¹…ÁÁ•¹ œ€œ€¬Ù…±Õ”¤ì(€€€€€€€ô(€€€€€€€•±Í”Ñ¹Ñ•áÑ½¹Ñ•¹Ð€ôÙ…±Õ”ì(€€€€€€€ÑÈ¹…ÁÁ•¹¡Ñ¤ì(€€€€€ô¤ì(€€€€€É•ÑÕÉ¸ÑÈì(€€€ô¤ì(€€€‰½‘ä¹É•Á±…•¡¥±‘É•¸ ¸¸¹É½ÝÌ¤ì(€ô(€™Õ¹Ñ¥½¸‘¥ÍÁ±…å!¥ÍÑ½Éä¡¥Ñ•µÌ¤ì(€€€½¹ÍÐ½¹Ñ…¥¹•È€ô€ œ½‰Í•ÉÙ…Ñ¥½¹!¥ÍÑ½Éäœ¤ì(€€€€ œ½‰Í•ÉÙ…Ñ¥½¹½Õ¹Ðœ¤¹Ñ•áÑ½¹Ñ•¹Ð€ô¥Ñ•µÌ¹±•¹Ñ €¬€¡¥Ñ•µÌ¹±•¹Ñ €ôôô€Ä€ü€œMÑ…¹œ€è€œMÓ‘¹‘”œ¤ì(€€€½¹ÍÐÁÉ¥½È€ô¥Ñ•µÌ¹±•¹Ñ €ø€Ä€ü¥Ñ•µÍm¥Ñ•µÌ¹±•¹Ñ €´€Ét€è¹Õ±°ì(€€€½¹ÍÐ±…Ñ•ÍÐ€ô¥Ñ•µÍm¥Ñ•µÌ¹±•¹Ñ €´€Åtì(€€€¥˜€¡ÁÉ¥½È€˜˜±…Ñ•ÍÐ¤ì(€€€€€½¹ÍÐ…Ð€ôÍ¹…ÁÍ¡½Ð€ôøÍ¹…ÁÍ¡½Ð¹¡½ÕÉÌ¹™¥¹¡É½Ü€ôøÉ½Ü¹Ñ¥µ”¹ÍÑ…ÉÑÍ]¥Ñ  œÄÈèœ¤¤ñðÍ¹…ÁÍ¡½Ð¹¡½ÕÉÍlÄÉtì(€€€€€½¹ÍÐ½±‘9½½¸€ô…Ð¡ÁÉ¥½È¤°¹•Ý9½½¸€ô…Ð¡±…Ñ•ÍÐ¤ì(€€€€€½¹ÍÐ‘•±Ñ„€ô9Õµ‰•È¹¥Í¥¹¥Ñ”¡½±‘9½½¸ü¹Ñ•µÀ¤€˜˜9Õµ‰•È¹¥Í¥¹¥Ñ”¡¹•Ý9½½¸ü¹Ñ•µÀ¤(€€€€€€€ƒŸ{¶‰žËkºwµçY•¸‰¥Ì€œ€¬(€€€€€€€¹Õµ‰•È¡Í¹…ÁÍ¡½Ð¹‘…¥±äü¹ÕÍÐ¤€¬€œ­´½ œì(€€€€€¡•…‘•È¹…ÁÁ•¹¡¡•…‘¥¹œ°Ñ¥µ”¤ì(€€€€€…ÉÑ¥±”¹…ÁÁ•¹¡¡•…‘•È°‘•Ñ…¥°¤ì(€€€€€É•ÑÕÉ¸…ÉÑ¥±”ì(€€€ô¤¤ì(€ô(€™Õ¹Ñ¥½¸É•¹‘•È¡¥Ñ•µÌ¤ì(€€€½¹ÍÐ±…Ñ•ÍÐ€ô¥Ñ•µÍm¥Ñ•µÌ¹±•¹Ñ €´€Åtì(€€€€ œ½‰Í•ÉÙ…Ñ¥½¹MÑ…µÀœ¤¹Ñ•áÑ½¹Ñ•¹Ð€ô±…Ñ•ÍÐ€ü€‰•ÉÕ™•¸€œ€¬¹•Ü…Ñ”¡±…Ñ•ÍÐ¹…ÁÑÕÉ•‘Ð¤¹Ñ½1½…±•MÑÉ¥¹œ ‘”µœ¤€è€œœì(€€€€ œ½‰Í•ÉÙ…Ñ¥½¹MÕµµ…Éäœ¤¹Ñ•áÑ½¹Ñ•¹Ð€ô±…Ñ•ÍÐ(€€€€€€ü±…‰•°¡±…Ñ•ÍÐ¹‘…¥±ä¹½‘”¤€¬€œƒ
+ÜQ…•Í£Ù¡ÍÑÝ•ÉÐ€œ€¬¹Õµ‰•È¡±…Ñ•ÍÐ¹‘…¥±ä¹µ…à¤€¬€œƒ
+Áƒ
+ÜQ¥•™ÍÑÝ•ÉÐ€œ€¬(€€€€€€€¹Õµ‰•È¡±…Ñ•ÍÐ¹‘…¥±ä¹µ¥¸¤€¬€œƒ
+Áƒ
+Ü€œ€¬¹Õµ‰•È¡±…Ñ•ÍÐ¹‘…¥±ä¹É…¥¸°€Ä¤€¬€œµ´9¥•‘•ÉÍ¡±…œƒ
+Ü]¥¹‘ÍÁ¥Ñé•¸€œ€¬(€€€€€€€¹Õµ‰•È¡±…Ñ•ÍÐ¹‘…¥±ä¹ÕÍÐ¤€¬€œ­´½ œ(€€€€€€è€ñÈ‘¥•Í•¸Q½ÕÉÑ…œ¥‰Ð•Ì¹½ ­•¥¹•¸•ÍÁ•¥¡•ÉÑ•¸AÉ½¹½Í•ÍÑ…¹¸œì(€€€‘¥ÍÁ±…åA•É¥½‘Ì¡±…Ñ•ÍÐ¤ì(€€€‘¥ÍÁ±…å!½ÕÉÌ¡±…Ñ•ÍÐ¤ì(€€€‘¥ÍÁ±…å!¥ÍÑ½Éä¡¥Ñ•µÌ¤ì(€ô(€…Íå¹Œ™Õ¹Ñ¥½¸…ÁÑÕÉ” ¤ì(€€€¥˜€¡‰ÕÍä¤É•ÑÕÉ¸ì(€€€‰½Õ¹‘Ì ¤ì(€€€‰ÕÍä€ôÑÉÕ”ì(€€€É•™É•Í ¹‘¥Í…‰±•€ôÑÉÕ”ì(€€€ÍÑ…ÑÕÌ¹Ñ•áÑ½¹Ñ•¹Ð€ô€AÉ½¹½Í”Ý¥É…‰•ÉÕ™•¸ƒŠ˜œì(€€€½¹ÍÐÁ…É…µÌ€ô¹•ÜUI1M•…É¡A…É…µÌ¡ì(€€€€€±…Ñ¥ÑÕ‘”èÁ±…”¹±…Ð°±½¹¥ÑÕ‘”èÁ±…”¹±½¸°Ñ¥µ•é½¹”èÁ±…”¹Ñèñð€…ÕÑ¼œ°(€€€€€ÍÑ…ÉÑ}‘…Ñ”è‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”°•¹‘}‘…Ñ”è‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”°(€€€€€‘…¥±äè€Ý•…Ñ¡•É}½‘”±Ñ•µÁ•É…ÑÕÉ•|Éµ}µ¥¸±Ñ•µÁ•É…ÑÕÉ•|Éµ}µ…à±ÁÉ•¥Á¥Ñ…Ñ¥½¹}ÍÕ´±Ý¥¹‘}ÍÁ••‘|ÄÁµ}µ…à±Ý¥¹‘}ÕÍÑÍ|ÄÁµ}µ…àœ°(€€€€€¡½ÕÉ±äè™¥•±‘Ì¹©½¥¸ œ°œ¤(€€€ô¤ì(€€€ÑÉäì(€€€€€½¹ÍÐÉ•ÍÕ±Ð€ô…Ý…¥Ð©Í½¸ ¡ÑÑÁÌè¼½…Á¤¹½Á•¸µµ•Ñ•¼¹½´½ØÄ½™½É•…ÍÐüœ€¬Á…É…µÌ¤ì(€€€€€½¹ÍÐ¡½ÕÉÌ€ôÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹Ñ¥µ”¹µ…À ¡Ñ¥µ”°¥¹‘•à¤€ôø€¡ì(€€€€€€€Ñ¥µ”èÑ¥µ”¹Í±¥” ÄÄ°€ÄØ¤°Ñ•µÀèÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹Ñ•µÁ•É…ÑÕÉ•|Éµm¥¹‘•át°(€€€€€€€™••±ÌèÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹…ÁÁ…É•¹Ñ}Ñ•µÁ•É…ÑÕÉ•m¥¹‘•át°ÁÉ½ˆèÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹ÁÉ•¥Á¥Ñ…Ñ¥½¹}ÁÉ½‰…‰¥±¥Ñåm¥¹‘•át°(€€€€€€€É…¥¸èÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹ÁÉ•¥Á¥Ñ…Ñ¥½¹m¥¹‘•át°½‘”èÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹Ý•…Ñ¡•É}½‘•m¥¹‘•át°(€€€€€€€Ý¥¹èÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹Ý¥¹‘}ÍÁ••‘|ÄÁµm¥¹‘•át°ÕÍÐèÉ•ÍÕ±Ð¹¡½ÕÉ±ä¹Ý¥¹‘}ÕÍÑÍ|ÄÁµm¥¹‘•át(€€€€€ô¤¤ì(€€€€€½¹ÍÐ‘…¥±ä€ô=‰©•Ð¹™É½µ¹ÑÉ¥•Ì¡l(€€€€€€€l½‘”œ°€Ý•…Ñ¡•É}½‘”t°lµ¥¸œ°€Ñ•µÁ•É…ÑÕÉ•|Éµ}µ¥¸t°lµ…àœ°€Ñ•µÁ•É…ÑÕÉ•|Éµ}µ…àt°(€€€€€€€lÉ…¥¸œ°€ÁÉ•¥Á¥Ñ…Ñ¥½¹}ÍÕ´t°lÝ¥¹œ°€Ý¥¹‘}ÍÁ••‘|ÄÁµ}µ…àt°lÕÍÐœ°€Ý¥¹‘}ÕÍÑÍ|ÄÁµ}µ…àt(€€€€€t¹µ…À ¡mÍ¡½ÉÐ°™¥•±‘t¤€ôømÍ¡½ÉÐ°É•ÍÕ±Ð¹‘…¥±åm™¥•±‘tü¹lÁt€üü¹Õ±±t¤¤ì(€€€€€½¹ÍÐ¥Ñ•µÌ€ôÍ¹…ÁÍ¡½ÑÌ ¤ì(€€€€€½¹ÍÐ™½É•…ÍÑ…Ñ„€ô)M=8¹ÍÑÉ¥¹¥™ä¡í¡½ÕÉÌ°‘…¥±åô¤ì(€€€€€½¹ÍÐÁÉ•Ù¥½ÕÌ€ô¥Ñ•µÌ¹…Ð ´Ä¤ì(€€€€€½¹ÍÐÕ¹¡…¹•€ôÁÉ•Ù¥½ÕÌ€˜˜)M=8¹ÍÑÉ¥¹¥™ä¡í¡½ÕÉÌèÁÉ•Ù¥½ÕÌ¹¡½ÕÉÌ°‘…¥±äèÁÉ•Ù¥½ÕÌ¹‘…¥±åô¤€ôôô™½É•…ÍÑ…Ñ„ì(€€€€€¥˜€ …Õ¹¡…¹•¤ì(€€€€€€€¥Ñ•µÌ¹ÁÕÍ ¡í…ÁÑÕÉ•‘Ðè¹•Ü…Ñ” ¤¹Ñ½%M=MÑÉ¥¹œ ¤°Ñ…É•Ñ…Ñ”è‘…Ñ•%¹ÁÕÐ¹Ù…±Õ”°¡½ÕÉÌ°‘…¥±åô¤ì(€€€€€€€Í…Ù”¡ÍÑ½É•-•ä ¤°¥Ñ•µÌ¹Í±¥” ´ÔÀ¤¤ì(€€€€€€€ÍÑ…ÑÕÌ¹Ñ•áÑ½¹Ñ•¹Ð€ô€AÉ½¹½Í•ÍÑ…¹•ÍÁ•¥¡•ÉÐ¸-½µ´ÍÃ‘Ñ•ÈÝ¥•‘•È°Õ´‘¥”¹ÑÝ¥­±Õ¹œéÔÙ•É±•¥¡•¸¸œì(€€€€€ô•±Í”ì(€€€€€€€ÍÑ…ÑÕÌ¹Ñ•áÑ½¹Ñ•¹Ð€ô€M•¥Ð‘•´±•ÑéÑ•¸MÑ…¹¡…ÐÍ¥ ‘¥”AÉ½¹½Í”¹¥¡ÐÙ•Ë‘¹‘•ÉÐ¸œì(€€€€€ô(€€€€€É•¹‘•È¡¥Ñ•µÌ¤ì(€€€ô…Ñ ì(€€€€€½¹ÍÐ¥Ñ•µÌ€ôÍ¹…ÁÍ¡½ÑÌ ¤ì(€€€€€ÍÑ…ÑÕÌ¹Ñ•áÑ½¹Ñ•¹Ð€ô¥Ñ•µÌ¹±•¹Ñ €ü€=Á•¸µ5•Ñ•¼¥ÍÐ•É…‘”¹¥¡Ð•ÉÉ•¥¡‰…È¸•¥¹”•ÍÁ•¥¡•ÉÑ•¸MÓ‘¹‘”‰±•¥‰•¸Ù•É›ñ‰…È¸œ€è€ñÈ‘¥•Í•Ì…ÑÕ´¥ÍÐµ½µ•¹Ñ…¸­•¥¹”AÉ½¹½Í”…‰ÉÕ™‰…È¸œì(€€€€€É•¹‘•È¡¥Ñ•µÌ¤ì(€€€ô™¥¹…±±äì(€€€€€‰ÕÍä€ô™…±Í”ì(€€€€€É•™É•Í ¹‘¥Í…‰±•€ô™…±Í”ì(€€€ô(€ô(€™Õ¹Ñ¥½¸Í¡½Ü ¤ì(€€€Í•Ñ¥½¸¹¡¥‘‘•¸€ô™…±Í”ì(€€€€ œ½Ù•ÉÙ¥•Üœ¤¹¡¥‘‘•¸€ôÑÉÕ”ì(€€€€ œ™½É•…ÍÐœ¤¹¡¥‘‘•¸€ôÑÉÕ”ì(€€€Ñ…ˆ¹±…ÍÍ1¥ÍÐ¹…‘ …Ñ¥Ù”œ¤ì(€€€€ œ™½É•…ÍÑQ…ˆœ¤¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” …Ñ¥Ù”œ¤ì(€€€€ ¹…Øm‘…Ñ„µ¡½µ•tœ¤¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” …Ñ¥Ù”œ¤ì(€€€Ñ…ˆ¹Í•ÑÑÑÉ¥‰ÕÑ” …É¥„µÕÉÉ•¹Ðœ°€Á…”œ¤ì(€€€€ œ™½É•…ÍÑQ…ˆœ¤¹É•µ½Ù•ÑÑÉ¥‰ÕÑ” …É¥„µÕÉÉ•¹Ðœ¤ì(€€€€ ¹…Øm‘…Ñ„µ¡½µ•tœ¤¹É•µ½Ù•ÑÑÉ¥‰ÕÑ” …É¥„µÕÉÉ•¹Ðœ¤ì(€€€€ œÁ…•Q¥Ñ±”œ¤¹Ñ•áÑ½¹Ñ•¹Ð€ô€	•½‰…¡ÑÕ¹œœì(€€€‰½Õ¹‘Ì ¤ì(€€€É•¹‘•È¡Í¹…ÁÍ¡½ÑÌ ¤¤ì(€€€…ÁÑÕÉ” ¤ì(€€€Ý¥¹‘½Ü¹ÍÉ½±±Q¼¡íÑ½ÀèÀ°‰•¡…Ù¥½ÈèÍµ½½Ñ ô¤ì(€ô(€™Õ¹Ñ¥½¸¡¥‘” ¤ìÍ•Ñ¥½¸¹¡¥‘‘•¸€ôÑÉÕ”ìÑ…ˆ¹±…ÍÍ1¥ÍÐ¹É•µ½Ù” …Ñ¥Ù”œ¤ìÑ…ˆ¹É•µ½Ù•ÑÑÉ¥‰ÕÑ” …É¥„µÕÉÉ•¹Ðœ¤ìô(€Ñ…ˆ¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ°Í¡½Ü¤ì(€É•™É•Í ¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ°…ÁÑÕÉ”¤ì(€‘…Ñ•%¹ÁÕÐ¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ¡…¹”œ°€ ¤€ôøìÉ•¹‘•È¡Í¹…ÁÍ¡½ÑÌ ¤¤ì…ÁÑÕÉ” ¤ìô¤ì(€‘½Õµ•¹Ð¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È É…‘Ý•ÑÑ•ÈéÁ±…”œ°€ ¤€ôøì(€€€‰½Õ¹‘Ì ¤ì(€€€É•¹‘•È¡Í¹…ÁÍ¡½ÑÌ ¤¤ì(€€€¥˜€ …Í•Ñ¥½¸¹¡¥‘‘•¸¤…ÁÑÕÉ” ¤ì(€ô¤ì(€€ m‘…Ñ„µ¡½µ•tœ¤¹™½É… ¡‰ÕÑÑ½¸€ôø‰ÕÑÑ½¸¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ°¡¥‘”¤¤ì(€€ œ™½É•…ÍÑQ…ˆœ¤¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ°¡¥‘”¤ì(€€ ¹…Øm‘…Ñ„µ…É¡¥Ù•tœ¤¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È ±¥¬œ°¡¥‘”¤ì(€‘½Õµ•¹Ð¹…‘‘Ù•¹Ñ1¥ÍÑ•¹•È É…‘Ý•ÑÑ•Èé…É¡¥Ù”œ°¡¥‘”¤ì(€‰½Õ¹‘Ì ¤ì(€É•¹‘•È¡Í¹…ÁÍ¡½ÑÌ ¤¤ì)ô(

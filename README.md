@@ -6,16 +6,18 @@
 
 **English:** Radwetter helps you plan cycling trips. It shows the weather and daily forecast for saved places, includes a ten-year archive, and tracks forecast snapshots for a selected trip date. Observation snapshots are stored locally on your device. Weather tips provide practical guidance about rain, fog, wind, and clothing.
 
-## Release 1.2.0
+## Release 1.2.1
 
 - Neuer Tab **Beobachtung**: Ort und Tourdatum auswählen, Prognosestände beim Öffnen oder manuellen Aktualisieren speichern und die Werte für Morgen, Mittag und Abend vergleichen.
 - Stündliche Übersicht mit Temperatur, Niederschlag, Regenwahrscheinlichkeit, Wind und Böen.
 - Wetterabhängige Tourhinweise auf der Startseite.
 - Die Prognosebeobachtung reicht bis zu 16 Tage in die Zukunft; gespeichert werden nur unterschiedliche Prognosestände.
+- Wetter-Icons in der Beobachtung werden korrekt als Symbole angezeigt.
+- Die APK im GitHub-Release trägt den Namen `Radwetter.apk`.
 
 ## Programme herunterladen
 
-Die aktuellen Desktop- und Android-Testpakete werden im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases) veröffentlicht. Für Windows wird Edge oder Chrome benötigt. Die Test-APK kann neben der persönlichen Android-Version installiert werden. Eine Test-APK ist mit einem Tests-Schlüssel signiert und ersetzt keine Release-Installation.
+Die aktuellen Desktop- und Android-Pakete werden im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases) veröffentlicht. Für Windows wird Edge oder Chrome benötigt. Wenn in GitHub Actions kein persönlicher Android-Signierschlüssel hinterlegt ist, wird die APK mit einer eigenen Paket-ID erstellt und kann neben der persönlichen Android-Version installiert werden. Für reguläre Updates muss dieselbe Paket-ID und derselbe private Signierschlüssel verwendet werden.
 
 ## Lokal starten und bauen
 
