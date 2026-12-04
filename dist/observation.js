@@ -127,7 +127,7 @@
       return article;
     }));
   }
-  function render(items) {
+  function renderObservation(items) {
     const latest = items[items.length - 1];
     $('#observationStamp').textContent = latest ? 'Abgerufen ' + new Date(latest.capturedAt).toLocaleString('de-DE') : '';
     $('#observationSummary').textContent = latest
@@ -177,45 +177,31 @@
       } else {
         status.textContent = 'Seit dem letzten Stand hat sich die Prognose nicht verändert.';
       }
-      render(items);
+      renderObservation(items);
     } catch {
       if (id !== request) return;
       const items = snapshots();
       status.textContent = items.length ? 'Open-Meteo ist gerade nicht erreichbar. Deine gespeicherten Stände bleiben verfügbar.' : 'Für dieses Datum ist momentan keine Prognose abrufbar.';
-      render(items);
+      renderObservation(items);
     } finally {
       if (id === request) refresh.disabled = false;
     }
   }
   function show() {
-    section.hidden = false;
-    $('#overview').hidden = true;
-    $('#forecast').hidden = true;
-    tab.classList.add('active');
-    $('#forecastTab').classList.remove('active');
-    $('nav [data-home]').classList.remove('active');
-    tab.setAttribute('aria-current', 'page');
-    $('#forecastTab').removeAttribute('aria-current');
-    $('nav [data-home]').removeAttribute('aria-current');
-    $('#pageTitle').textContent = 'Beobachtung';
+    showPage('observation');
     bounds();
-    render(snapshots());
+    renderObservation(snapshots());
     capture();
     window.scrollTo({top:0, behavior:'smooth'});
   }
-  function hide() { section.hidden = true; tab.classList.remove('active'); tab.removeAttribute('aria-current'); }
   tab.addEventListener('click', show);
   refresh.addEventListener('click', capture);
-  dateInput.addEventListener('change', () => { render(snapshots()); capture(); });
+  dateInput.addEventListener('change', () => { renderObservation(snapshots()); capture(); });
   document.addEventListener('radwetter:place', () => {
     bounds();
-    render(snapshots());
+    renderObservation(snapshots());
     if (!section.hidden) capture();
   });
-  $$('[data-home]').forEach(button => button.addEventListener('click', hide));
-  $('#forecastTab').addEventListener('click', hide);
-  $('nav [data-archive]').addEventListener('click', hide);
-  document.addEventListener('radwetter:archive', hide);
   bounds();
-  render(snapshots());
+  renderObservation(snapshots());
 }

@@ -6,6 +6,14 @@
 
 **English:** Radwetter helps you plan cycling trips. It shows the weather and daily forecast for saved places, includes a ten-year archive, and tracks forecast snapshots for a selected trip date. Observation snapshots are stored locally on your device. Weather tips provide practical guidance about rain, fog, wind, and clothing.
 
+![Kurze Vorschau der Wetterübersicht und des animierten Regenradars in Radwetter](docs/radwetter-vorschau.gif)
+
+## Release 1.2.4
+
+- **Regenradar** mit automatisch laufender Zeitleiste, Pause und Ortszeit. Der Kartenausschnitt startet auf Stufe 14 und lässt sich auf Umgebung (12) oder Region (10) erweitern.
+- Gespeicherte Orte lassen sich direkt in der Wetterübersicht wechseln.
+- Dezente Farbverläufe in Kopfzeile und Hintergrund. Das Fahrradlogo behält auch bei schmalen Fenstern seine Form.
+
 ## Release 1.2.1
 
 - Neuer Tab **Beobachtung**: Ort und Tourdatum auswählen, Prognosestände beim Öffnen oder manuellen Aktualisieren speichern und die Werte für Morgen, Mittag und Abend vergleichen.

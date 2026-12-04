@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193e30"><title>Radwetter · Wetterübersicht</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="icon.png" type="image/png" sizes="512x512"><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="bar"><a class="brand" href="#" data-home><span data-i="bike"></span>Radwetter</a><nav><button data-home class="active"><i data-i="grid"></i>Übersicht</button><button id="forecastTab" aria-controls="forecast"><i data-i="clock"></i>Voraussichtlich</button><button id="observationTab" aria-controls="observation"><i data-i="calendar"></i>Beobachtung</button><button data-places><i data-i="pin"></i>Meine Orte</button><button data-archive><i data-i="calendar"></i>Wetterarchiv</button><button id="settingsButton">Einstellungen</button></nav><span class="header-end" data-i="bike"></span></div></header>
-<main><div class="pagehead"><div><div class="eyebrow"><span class="rule"></span> DEIN TOURENWETTER</div><h1 id="pageTitle">Wetterübersicht</h1></div><button data-places class="placeButton"><i data-i="pin"></i><span id="placeLabel">Wolfsburg</span><i data-i="chevron"></i></button></div>
+<header><div class="bar"><a class="brand" href="#" data-home><span data-i="bike"></span>Radwetter</a><nav><button data-home class="active"><i data-i="grid"></i>Übersicht</button><button id="forecastTab" aria-controls="forecast"><i data-i="clock"></i>Voraussichtlich</button><button id="observationTab" aria-controls="observation"><i data-i="calendar"></i>Beobachtung</button><button id="radarTab" aria-controls="radar"><i data-i="drop"></i>Regenradar</button><button data-places><i data-i="pin"></i>Meine Orte</button><button data-archive><i data-i="calendar"></i>Wetterarchiv</button><button id="settingsButton">Einstellungen</button></nav><span class="header-end" data-i="bike"></span></div></header>
+<main><div class="pagehead"><div><div class="eyebrow"><span class="rule"></span> DEIN TOURENWETTER</div><h1 id="pageTitle">Wetterübersicht</h1></div><select id="placeSelect" class="placeButton" aria-label="Ort wechseln"></select></div>
 <div id="overview"><section class="hero"><div class="heroScene" aria-hidden="true"></div><div class="heroInner"><div class="date" id="day"></div><h2 id="city"></h2><div class="region" id="region"></div><div class="weather"><strong id="temp"></strong><div><div id="condition"></div><small id="feels"></small></div></div><div class="highlow" id="extremes"></div></div><span class="dataflag" id="status"></span></section>
 <div class="sectionHead"><i data-i="bike"></i><h2>Tourenbedingungen</h2></div><div class="metrics" id="metrics"></div>
 <section class="insight" id="weatherInsight" aria-live="polite"><span class="insightIcon" aria-hidden="true">☀</span><div><strong id="insightTitle">Tourenhinweis</strong><p id="insightText">Wetterhinweise werden geladen.</p></div></section>
@@ -15,7 +15,31 @@
   </div>
   <p id="forecastStatus" role="status"></p><div id="forecastDays"></div>
   <button id="forecastRetry" hidden>Erneut laden</button>
-</section></main>
+</section>
+<section id="radar" class="panel" hidden aria-label="Regenradar">
+  <label class="radarZoom" for="radarZoom">Kartenausschnitt
+    <select id="radarZoom">
+      <option value="14" selected>Nah · 14</option>
+      <option value="12">Umgebung · 12</option>
+      <option value="10">Region · 10</option>
+    </select>
+  </label>
+  <p id="radarStatus" role="status"></p>
+  <button id="radarRetry" type="button" hidden>Erneut laden</button>
+  <div id="radarMap" hidden></div>
+  <div id="radarTimeline" class="radarControls" hidden>
+    <button id="radarPlay" type="button">Pause</button>
+    <time id="radarStart"></time>
+    <progress id="radarProgress" aria-label="Position auf der Radar-Zeitleiste"></progress>
+    <time id="radarEnd"></time>
+    <output id="radarTime" aria-label="Uhrzeit des Radarbilds" aria-live="off"></output>
+  </div>
+  <p class="radarCredit">Blaue Flächen zeigen Niederschlag. Grau markiert Gebiete ohne Radarabdeckung.
+    <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Radar: RainViewer</a> ·
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a>
+  </p>
+</section>
+</main>
 <section id="observation" class="observationPage" hidden aria-label="Wetterbeobachtung">
   <div class="panel observationControls">
     <div><h2>Prognoseentwicklung beobachten</h2><p>Speichere Prognosestände für deinen Tourtag und vergleiche, wie sich die Einschätzung verändert.</p></div>
@@ -38,4 +62,4 @@
     <a id="updateDownload" href="https://github.com/OG-KrizNice/Radwetter/releases/latest" target="_blank" rel="noopener noreferrer" hidden>GitHub-Release öffnen</a>
   </div>
 </dialog>
-<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="observation.js"></script><script src="updates.js"></script></body></html>
+<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="observation.js"></script><script src="radar.js"></script><script src="updates.js"></script></body></html>

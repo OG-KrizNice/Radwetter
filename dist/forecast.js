@@ -1,7 +1,6 @@
 {
   const forecast = $('#forecast');
   const forecastTab = $('#forecastTab');
-  const overviewTab = $('nav [data-home]');
   const ranges = $$('[data-days]');
   const status = $('#forecastStatus');
   const retry = $('#forecastRetry');
@@ -10,16 +9,6 @@
   let count = 10;
   let request = 0;
   let current = null;
-
-  function showForecast(show) {
-    forecast.hidden = !show;
-    $('#overview').hidden = show;
-    forecastTab.classList.toggle('active', show);
-    overviewTab.classList.toggle('active', !show);
-    (show ? forecastTab : overviewTab).setAttribute('aria-current', 'page');
-    (show ? overviewTab : forecastTab).removeAttribute('aria-current');
-    $('#pageTitle').textContent = show ? 'Voraussichtlich' : 'Wetterübersicht';
-  }
 
   function draw() {
     const days = (current?.days || []).filter(day => count === 16 || day.date > current.day);
@@ -85,10 +74,7 @@
     }
   }
 
-  forecastTab.onclick = () => { showForecast(true); loadForecast(); };
-  $$('[data-home], [data-archive]').forEach(button => {
-    button.addEventListener('click', () => showForecast(false), {capture:true});
-  });
+  forecastTab.onclick = () => { showPage('forecast'); loadForecast(); };
   document.addEventListener('radwetter:place', () => {
     if (!forecast.hidden) loadForecast();
   });
@@ -100,7 +86,6 @@
       draw();
     };
   }
-  showForecast(false);
 
   const settings = $('#settings');
   const theme = $('#theme');

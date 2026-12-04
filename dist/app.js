@@ -52,7 +52,7 @@ const code=d.code;
 $('.hero').dataset.weather=now&&code!=null&&status!=='Beispieldaten'&&status!=='Beispielansicht'
   ? code<=1?'sunny':code<=48?'cloudy':(code>=71&&code<=77)||code===85||code===86?'snow':'rain'
   : '';
-$('#city').textContent=place.name;$('#placeLabel').textContent=place.name;$('#region').textContent=[place.region,place.country].filter(Boolean).join(', ');$('#day').innerHTML=icon('calendar')+(now?'Heute, ':'')+fmtDate(selected,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#temp').textContent=number(d.temp)+'°';$('#condition').innerHTML=weatherIcon(d.code)+' '+(data?label(d.code):'Keine Wetterdaten');$('#feels').textContent=now&&d.currentAvailable!==false?'Gefühlt '+number(d.feels)+'°':'Tagesmittel';$('#extremes').innerHTML='<span>↑ '+number(d.max)+'°</span><span>↓ '+number(d.min)+'°</span>';$('#status').textContent=status;$('#hourDay').textContent=now?'Heute':fmtDate(selected,{day:'2-digit',month:'2-digit'});$('#source').textContent=source;
+$('#city').textContent=place.name;$('#region').textContent=[place.region,place.country].filter(Boolean).join(', ');$('#day').innerHTML=icon('calendar')+(now?'Heute, ':'')+fmtDate(selected,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#temp').textContent=number(d.temp)+'°';$('#condition').innerHTML=weatherIcon(d.code)+' '+(data?label(d.code):'Keine Wetterdaten');$('#feels').textContent=now&&d.currentAvailable!==false?'Gefühlt '+number(d.feels)+'°':'Tagesmittel';$('#extremes').innerHTML='<span>↑ '+number(d.max)+'°</span><span>↓ '+number(d.min)+'°</span>';$('#status').textContent=status;$('#hourDay').textContent=now?'Heute':fmtDate(selected,{day:'2-digit',month:'2-digit'});$('#source').textContent=source;
 const compass=['N','NO','O','SO','S','SW','W','NW'];
 $('#metrics').innerHTML=[['wind','Wind',number(d.wind),'km/h',d.dir!=null?'Aus '+compass[Math.round(d.dir/45)%8]+(now?'':' · Tagesmaximum'):'Windgeschwindigkeit'],['drop','Niederschlag',number(d.rain,1),'mm','Tagessumme'],['sun','Sonnenschein',number(d.sun,1),'h','Sonnenscheindauer'],['gust','Windböen',number(d.gust),'km/h',now?'Aktuelle Böen':'Spitzenböen']].map(([i,title,v,u,desc])=>'<div class="metric"><div class="label"><span class="iconbox">'+icon(i)+'</span>'+title+'</div><div class="value">'+v+' <small>'+u+'</small></div><div class="detail">'+desc+'</div></div>').join('');
 $('#hours').innerHTML=(d.hours||[]).map(h=>'<div class="hour"><span>'+h.time+'</span>'+weatherIcon(h.code)+'<b>'+number(h.temp)+'°</b><small>'+icon('drop')+number(h.rain,1)+' mm</small></div>').join('')||'<span class="small">Keine Stundenwerte verfügbar.</span>'}
@@ -135,8 +135,76 @@ async function load(){let id=++seq,now=selected===today,cacheKey='rw:'+key(place
     if (id === seq) render(cached?.data||(demo?sample:null),cached?'Gespeicherte Daten':demo?'Beispieldaten':'Keine Daten',cached?'Open-Meteo · Gespeichert am '+cached.stamp:demo?'Beispieldaten für Freiburg · Open-Meteo ist zurzeit nicht erreichbar.':'Für diesen Tag sind derzeit keine Daten abrufbar.');
   }
 }
-function locationRow(p,removable){let row=document.createElement('div');row.className='location';let b=document.createElement('button');b.textContent=p.name;let s=document.createElement('small');s.textContent=[p.region,p.country].filter(Boolean).join(', ');b.append(s);b.onclick=()=>{if(!places.some(x=>key(x)===key(p)))places.push(p);place=p;save('rw-selected',key(p));save('rw-places',places);today=localDay(p);$('#places').close();choose(today);document.dispatchEvent(new Event('radwetter:place'))};row.append(b);if(removable){let del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label',p.name+' entfernen');del.onclick=()=>{places=places.filter(x=>key(x)!==key(p));save('rw-places',places);saved()};row.append(del)}return row}
+function locationRow(p,removable){let row=document.createElement('div');row.className='location';let b=document.createElement('button');b.textContent=p.name;let s=document.createElement('small');s.textContent=[p.region,p.country].filter(Boolean).join(', ');b.append(s);b.onclick=()=>{selectPlace(p);placesDialog.close()};row.append(b);if(removable){let del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label',p.name+' entfernen');del.onclick=()=>{places=places.filter(x=>key(x)!==key(p));save('rw-places',places);renderPlaceSelect();saved()};row.append(del)}return row}
 function saved(){$('#saved').replaceChildren(...places.map(p=>locationRow(p,true)));if(!places.length)$('#saved').textContent='Noch keine Orte gespeichert.'}
-let searchId=0;$$('[data-places]').forEach(b=>b.onclick=()=>{saved();$('#results').replaceChildren();$('#query').value='';$('#places').showModal()});$('#close').onclick=()=>$('#places').close();$('#places').onclose=()=>searchId++;
+const placeSelect = $('#placeSelect');
+const placesDialog = $('#places');
+function renderPlaceSelect() {
+  const options = places.some(p => key(p) === key(place)) ? places : [place, ...places];
+  placeSelect.replaceChildren(...options.map(p => new Option(p.name, key(p))), new Option('Orte verwalten …', 'manage'));
+  placeSelect.value = key(place);
+}
+function selectPlace(nextPlace) {
+  if (!places.some(p => key(p) === key(nextPlace))) places.push(nextPlace);
+  place = nextPlace;
+  save('rw-selected', key(place));
+  save('rw-places', places);
+  today = localDay(place);
+  renderPlaceSelect();
+  choose(today);
+  document.dispatchEvent(new Event('radwetter:place'));
+}
+function openPlaces() {
+  saved();
+  $('#results').replaceChildren();
+  $('#query').value = '';
+  placesDialog.showModal();
+}
+let searchId = 0;
+$$('[data-places]').forEach(button => button.onclick = openPlaces);
+$('#close').onclick = () => placesDialog.close();
+placesDialog.onclose = () => { searchId++; };
+placeSelect.onchange = () => {
+  if (placeSelect.value === 'manage') {
+    placeSelect.value = key(place);
+    openPlaces();
+  } else {
+    const nextPlace = places.find(p => key(p) === placeSelect.value);
+    if (nextPlace) selectPlace(nextPlace);
+  }
+};
+renderPlaceSelect();
 $('#search').onsubmit=async e=>{e.preventDefault();let id=++searchId,q=$('#query').value.trim(),matches=seeds.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));$('#results').textContent='Suche läuft …';let failed=false;try{let r=await json('https://geocoding-api.open-meteo.com/v1/search?language=de&count=7&name='+encodeURIComponent(q));if(r.results?.length)matches=r.results.map(p=>({name:p.name,region:p.admin1,country:p.country,lat:p.latitude,lon:p.longitude,tz:p.timezone}))}catch{failed=true}if(id!==searchId)return;$('#results').replaceChildren(...matches.map(p=>locationRow(p,false)));if(!matches.length)$('#results').textContent=failed?'Ortssuche derzeit offline. Bitte später erneut versuchen.':'Keine Orte gefunden.'};
-$$('[data-home]').forEach(b=>b.onclick=e=>{e.preventDefault();choose(today)});$('[data-archive]').onclick=()=>$('#archive').scrollIntoView();calendar();load();
+const pages = [
+  ['overview', 'nav [data-home]', 'Wetterübersicht'],
+  ['forecast', '#forecastTab', 'Voraussichtlich'],
+  ['observation', '#observationTab', 'Beobachtung'],
+  ['radar', '#radarTab', 'Regenradar'],
+];
+function showPage(id) {
+  for (const [section, selector, title] of pages) {
+    const active = section === id;
+    const tab = $(selector);
+    $('#' + section).hidden = !active;
+    tab.classList.toggle('active', active);
+    if (active) {
+      tab.setAttribute('aria-current', 'page');
+      $('#pageTitle').textContent = title;
+    } else {
+      tab.removeAttribute('aria-current');
+    }
+  }
+}
+$$('[data-home]').forEach(button => button.onclick = event => {
+  event.preventDefault();
+  showPage('overview');
+  today = localDay(place);
+  choose(today);
+});
+$('[data-archive]').onclick = () => {
+  showPage('overview');
+  $('#archive').scrollIntoView();
+};
+showPage('overview');
+calendar();
+load();

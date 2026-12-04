@@ -113,13 +113,15 @@ jobs:
             tag_sha=$(gh api "repos/$GH_REPO/commits/v$VERSION" --jq .sha)
             test "$tag_sha" = "$GITHUB_SHA"
             gh release upload "v$VERSION" packages/Radwetter.apk
-            gh release edit "v$VERSION" --notes "Wetterübersicht: aktuelle Werte und Tagesprognose werden unabhängig geladen. $android_note"
+            gh release view "v$VERSION" --json body --jq .body | sed "s/^Android: .*/$android_note/" > release-notes.md
+            gh release edit "v$VERSION" --notes-file release-notes.md
             exit 0
           fi
           gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
-          - Wetterübersicht lädt aktuelle Werte und Tagesprognose unabhängig.
-          - Das Wetterarchiv fragt nur unterstützte Stundenwerte ab.
+          - Neues Regenradar mit automatisch laufender Zeitleiste, Pause und drei Kartenausschnitten. Die Karte startet auf Zoomstufe 14.
+          - Gespeicherte Orte direkt in der Wetterübersicht wechseln.
+          - Dezente Farbverläufe und ein rundes Fahrradlogo auch bei schmalen Fenstern.
 
           $android_note
           NOTES
