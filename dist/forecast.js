@@ -24,7 +24,7 @@
       const values = document.createElement('dl');
       const rows = [
         ['Min. / Max.', number(day.min) + ' / ' + number(day.max) + ' °C'],
-        ['Niederschlag', number(day.rain, 1) + ' mm'],
+        [rwT('Niederschlag'), number(day.rain, 1) + ' mm'],
         ['Wind max.', number(day.wind) + ' km/h'],
         ['Böen max.', number(day.gust) + ' km/h']
       ];
@@ -62,14 +62,14 @@
         return {date, code, min, max, rain, wind, gust};
       }).filter(entry => entry.date >= day);
       if (!days.length) throw Error('Keine Vorhersagetage');
-      current = {day, days, stamp: new Date().toLocaleString('de-DE')};
+      current = {day, days, stamp: new Date().toLocaleString(rwLocale)};
       save(cacheKey, current);
       status.textContent = 'Quelle: Open-Meteo · Modellprognose';
       draw();
     } catch {
       if (id !== request) return;
       status.textContent = current ? 'Open-Meteo · Gespeichert am ' + current.stamp
-        : 'Vorhersage derzeit nicht abrufbar.';
+        : rwT('Vorhersage derzeit nicht abrufbar.');
       retry.hidden = false;
     }
   }
@@ -88,13 +88,6 @@
   }
 
   const settings = $('#settings');
-  const theme = $('#theme');
-  function setTheme(value) {
-    document.documentElement.dataset.theme = value;
-    theme.value = value;
-  }
-  setTheme(read('rw-theme', 'light') === 'dark' ? 'dark' : 'light');
-  theme.onchange = () => { setTheme(theme.value); save('rw-theme', theme.value); };
   $('#settingsButton').onclick = () => settings.showModal();
   if (new URLSearchParams(location.search).get('android') === '1') {
     $('#widgetSetting').hidden = false;

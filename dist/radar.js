@@ -60,7 +60,7 @@
     frames[index].element.hidden = false;
     progress.value = index;
     progress.setAttribute('aria-valuetext', frames[index].label + ' Uhr Ortszeit');
-    $('#radarTime').textContent = frames[index].label + ' Uhr · Ortszeit';
+    $('#radarTime').textContent = frames[index].label + ' Uhr ┬À Ortszeit';
   }
 
   function schedule() {
@@ -75,7 +75,7 @@
 
   function setPlaying(value) {
     playing = value;
-    play.textContent = playing ? 'Pause' : 'Abspielen';
+    play.textContent = playing ? rwT('Pause') : rwT('Abspielen');
     schedule();
   }
 
@@ -90,9 +90,9 @@
     const timeZone = currentPlace.tz || 'Europe/Berlin';
     const day = localDay(currentPlace);
     const dateFormat = new Intl.DateTimeFormat('sv-SE', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'});
-    const timeFormat = new Intl.DateTimeFormat('de-DE', {timeZone, hour:'2-digit', minute:'2-digit'});
+    const timeFormat = new Intl.DateTimeFormat(rwLocale, {timeZone, hour:'2-digit', minute:'2-digit'});
     map.hidden = timeline.hidden = retry.hidden = true;
-    status.textContent = 'Radardaten für heute werden geladen …';
+    status.textContent = 'Radardaten f├╝r heute werden geladen ÔÇª';
     try {
       const data = await json('https://api.rainviewer.com/public/weather-maps.json');
       if (id !== request || section.hidden) return;
@@ -102,7 +102,7 @@
         dateFormat.format(frame.time * 1000) === day && /^\/v2\/radar\/[\w-]+$/.test(frame.path))
         .sort((a, b) => a.time - b.time);
       if (!available.length) {
-        status.textContent = 'Für heute sind noch keine Radarbilder verfügbar.';
+        status.textContent = 'F├╝r heute sind noch keine Radarbilder verf├╝gbar.';
         retry.hidden = false;
         return;
       }
@@ -138,7 +138,7 @@
       map.replaceChildren(base, coverage, ...frames.map(frame => frame.element), marker);
       map.hidden = !baseResults.some(Boolean) && !frames.length;
       const missing = frames.length !== available.length || !baseResults.every(Boolean) || !coverageResults.every(Boolean);
-      status.textContent = !frames.length ? 'Radardaten sind derzeit nicht erreichbar.'
+      status.textContent = !frames.length ? rwT('Radardaten sind derzeit nicht erreichbar.')
         : missing ? 'Teile der Karte oder Radardaten fehlen.' : '';
       retry.hidden = !missing;
       if (!frames.length) return;
@@ -152,7 +152,7 @@
       setPlaying(frames.length > 1);
     } catch {
       if (id !== request) return;
-      status.textContent = 'Regenradar derzeit nicht erreichbar.';
+      status.textContent = rwT('Regenradar derzeit nicht erreichbar.');
       retry.hidden = false;
     }
   }

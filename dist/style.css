@@ -74,7 +74,7 @@ nav button{padding-inline:10px}
 .radarZoom select{padding:7px 10px;border:1px solid #dce1d7;border-radius:8px;color:inherit}
 .radarControls button,#radarRetry{padding:7px 10px}
 .radarControls button{min-width:80px}
-.radarControls input[type=range]{width:100%;min-width:0;margin:0;padding:0;accent-color:#578162;cursor:pointer}.radarControls input[type=range]:disabled{cursor:default}
+.radarControls #radarProgress{width:100%;margin:0;accent-color:#578162}
 #radarTime{grid-column:2/-1;text-align:center;font-weight:650}
 #radarMap{position:relative;max-width:650px;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#dce7df}
 .radarTiles{position:absolute;inset:0}
@@ -87,3 +87,28 @@ nav button{padding-inline:10px}
 #settingsButton svg{color:#edd378;flex-shrink:0}
 .dataflag{background:linear-gradient(115deg,#edf5e6f5,#f7edc9f5)}
 [data-theme=dark] .dataflag{background:linear-gradient(115deg,#1d382df5,#3d4028f5)}
+
+/* Shared theme overrides are scoped: built-in design and weather states stay unchanged. */
+.themeLibrary{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.themeLibrary label{grid-column:1/-1}
+.themeLibrary select{min-width:0;padding:6px 12px;border:1px solid #aeb9af;border-radius:7px}
+.themeImport{margin-top:12px;display:grid;gap:6px}
+.themeImport input{max-width:100%}
+#themeStatus{min-height:1.5em;margin:.4rem 0 0}
+[data-custom-theme] body{background:var(--rw-background);color:var(--rw-text)}
+[data-custom-theme] header{background:var(--rw-header,var(--rw-surface));color:var(--rw-text);box-shadow:inset 0 -1px var(--rw-line)}
+[data-custom-theme] header .bar :is(.brand,button,svg){color:inherit}
+[data-custom-theme] :is(.metric,.panel,dialog,.forecastDay,.insight,.periodCard,.historyItem,.dataflag){background:var(--rw-surface);color:var(--rw-text);border-color:var(--rw-line)}
+[data-custom-theme] :is(button,input,select,.pill,.archiveModes,.compareTable thead th){background:var(--rw-raised);color:var(--rw-text);border-color:var(--rw-line)}
+[data-custom-theme] :is(nav button,.archiveModes button){background:transparent}
+[data-custom-theme] :is(button:hover,nav button.active,.archiveModes [aria-pressed=true],#calendar .selected,.compareTable .picked){background:var(--rw-primary);color:var(--rw-onPrimary)}
+[data-custom-theme] :is(.eyebrow,.sectionHead>i,.metric .label,.detail,.region,.weather small,.small,footer,.panel p,.location small,.hour span:first-child,.hour small,#calendar b,.compareTable td[colspan],.insight p,.observationForm label,.periodCard small,.historyHeader time){color:var(--rw-muted)}
+[data-custom-theme] :is(.hour,.hero,#comparison,.compareTable th,.compareTable td){border-color:var(--rw-line)}
+[data-custom-theme] .hero::before{background:linear-gradient(90deg,var(--rw-surface),color-mix(in srgb,var(--rw-surface) 85%,transparent) 45%,transparent 100%)}
+[data-custom-theme] :is(a,button,input,select):focus-visible{outline:2px solid var(--rw-focus);outline-offset:3px}
+[data-custom-theme] [aria-invalid="true"]{border-color:var(--rw-error)}
+
+/* Keep geographic radar coordinates independent of reading order. */
+html[dir=rtl] #radarMap,
+html[dir=rtl] .radarControls {direction:ltr}
+html[dir=rtl] #radarTime{unicode-bidi:isolate}

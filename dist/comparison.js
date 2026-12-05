@@ -41,7 +41,7 @@ async function loadComparison(){
     year.scope='row';year.textContent=date.slice(0,4);
     if(date===selected) row.className='picked';
     if(date===localToday){
-      const note=document.createElement('small');note.textContent='Prognose';year.append(note);
+      const note=document.createElement('small');note.textContent=rwT('Prognose');year.append(note);
     }
     row.append(year);
     const cell=row.insertCell();cell.colSpan=4;cell.textContent='Lädt …';
@@ -56,7 +56,7 @@ async function loadComparison(){
       try{
         const values=await comparisonValues(location,dates[index],localToday);
         if(request!==comparisonRequest)return;
-        if(!values){row.cells[1].textContent='Keine Daten';continue}
+        if(!values){row.cells[1].textContent=rwT('Keine Daten');continue}
         available++;row.deleteCell(1);
         const [min,max,rain,wind,gust]=values;
         for(const value of [number(min)+' / '+number(max),number(rain,1),number(wind),number(gust)])row.insertCell().textContent=value;
@@ -76,7 +76,7 @@ function setCompareMode(enabled){
   $('#comparison').hidden=!enabled;
   $('#singleMode').setAttribute('aria-pressed',String(!enabled));
   $('#compareMode').setAttribute('aria-pressed',String(enabled));
-  $('#archiveHint').textContent=enabled?'Wähle einen Kalendertag für den Vergleich der letzten zehn Jahre.':'Wähle einen Tag für die Wetterübersicht.';
+  $('#archiveHint').textContent=enabled?rwT('Wähle einen Kalendertag für den Vergleich der letzten zehn Jahre.'):rwT('Wähle einen Tag für die Wetterübersicht.');
   if(enabled){loadComparison();$('#comparison').scrollIntoView()}else comparisonRequest++;
 }
 $('#singleMode').onclick=()=>setCompareMode(false);

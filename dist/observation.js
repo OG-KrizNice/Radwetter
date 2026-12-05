@@ -117,7 +117,7 @@
       heading.textContent = reverseIndex === 0 ? 'Neueste Prognose' : 'Prognosestand';
       const time = document.createElement('time');
       time.dateTime = snapshot.capturedAt;
-      time.textContent = new Date(snapshot.capturedAt).toLocaleString('de-DE', {weekday:'short', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+      time.textContent = new Date(snapshot.capturedAt).toLocaleString(rwLocale, {weekday:'short', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
       const detail = document.createElement('p');
       detail.textContent = label(snapshot.daily?.code) + ' · ' + number(snapshot.daily?.min) + '–' +
         number(snapshot.daily?.max) + ' °C · ' + number(snapshot.daily?.rain, 1) + ' mm Regen · Böen bis ' +
@@ -129,7 +129,7 @@
   }
   function renderObservation(items) {
     const latest = items[items.length - 1];
-    $('#observationStamp').textContent = latest ? 'Abgerufen ' + new Date(latest.capturedAt).toLocaleString('de-DE') : '';
+    $('#observationStamp').textContent = latest ? 'Abgerufen ' + new Date(latest.capturedAt).toLocaleString(rwLocale) : '';
     $('#observationSummary').textContent = latest
       ? label(latest.daily.code) + ' · Tageshöchstwert ' + number(latest.daily.max) + ' °C · Tiefstwert ' +
         number(latest.daily.min) + ' °C · ' + number(latest.daily.rain, 1) + ' mm Niederschlag · Windspitzen ' +

@@ -56,3 +56,35 @@ py -3 scripts/android.py
 Das erzeugt `out/Radwetter-Test.apk`. Für dauerhafte Android-Updates muss die Release-APK mit demselben privaten Signierschlüssel gebaut werden. Den Schlüssel und das Passwort außerhalb des Git-Repositories aufbewahren. Für GitHub Actions die Secrets `RADWETTER_KEYSTORE_BASE64` und `RADWETTER_PASSWORD` sowie die Variable `RADWETTER_CERT_SHA256` mit dem Fingerabdruck der bisherigen APK hinterlegen. Bei Bedarf `RADWETTER_ALIAS` und `RADWETTER_PACKAGE_ID` an die bisherige Installation anpassen.
 
 GitHub Actions baut alle Plattformpakete. Für eine Veröffentlichung den Workflow **Radwetter bauen** auf `main` starten und **GitHub-Release veröffentlichen** aktivieren.
+
+## Gemeinsames Design (lokale 1.2.8-Vorschau)
+Unter **Einstellungen** kann eine **Design-JSON** aus dem gemeinsamen
+Design-Editor importiert, zur Sammlung hinzugefuegt und ausgewaehlt werden.
+**Hell**, **Dunkel** und **System** sind fuer das Standarddesign und Importe
+verfuegbar. **×** entfernt nur das gerade ausgewaehlte importierte Design.
+Die optionalen Kopfzeilenverlaeufe gelten pro Palette.
+Die Android-App faerbt Status- und Navigationsleiste passend zur Palette
+und waehlt dafuer ein helles oder dunkles System-Icon. Die Widgets behalten
+ihr eigenes Layout und ihren gespeicherten Ort.
+
+Die Design-Sammlung ist lokal und unabhaengig von Wetterdaten, Orten und
+Beobachtungsstaenden. Das optionale Skript scripts/test-theme.cjs testet
+Import, Umschalten, Farbverlaeufe, Fehlerfaelle und erneutes Laden mit
+Playwright und Chrome. Es ist keine Laufzeitabhaengigkeit.
+
+## 1.3.0: Sprachen und Symbole
+Deutsch bleibt Standard. In Einstellungen > Sprache stehen auch Englisch,
+Chinesisch (vereinfacht), Hindi, Spanisch, Arabisch (rechts nach links),
+Franzoesisch, Bengalisch, Portugiesisch, Indonesisch und Russisch zur Auswahl.
+Uebersetzt sind Navigation, zentrale Einstellungen und Wetterbegriffe.
+Nicht alle dynamischen Hinweise und nativen Widget-Texte sind uebersetzt.
+Die Ortsdaten, bereits gespeicherten Beobachtungen und Designs bleiben
+beim Sprachwechsel und beim Update am gleichen Speicherort.
+
+Android 13+ unterstuetzt das einfarbige thematisierte Launcher-Icon.
+Die Wetter-Widgets behalten ihren bestehenden Wetterort und bekommen das
+Fahrradzeichen in der Kopfzeile. Radwetter versendet keine Benachrichtigungen.
+
+Der bestehende Update-Knopf prueft das stabile GitHub-Release.
+Windows/Linux werden am bisherigen Ort ersetzt; Android kann eine mit
+demselben Zertifikat signierte APK als Update installieren.

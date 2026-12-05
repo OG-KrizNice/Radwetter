@@ -30,7 +30,7 @@
   <div id="radarTimeline" class="radarControls" hidden>
     <button id="radarPlay" type="button">Pause</button>
     <time id="radarStart"></time>
-    <input id="radarProgress" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Zeitpunkt auf der Radar-Zeitleiste">
+    <input id="radarProgress" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Position auf der Radar-Zeitleiste">
     <time id="radarEnd"></time>
     <output id="radarTime" aria-label="Uhrzeit des Radarbilds" aria-live="off"></output>
   </div>
@@ -52,9 +52,19 @@
 </section>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="panelhead"><h2 id="settingsTitle">Einstellungen</h2><button id="closeSettings" aria-label="Schließen">×</button></div>
+  <label class="themeSetting" for="language">Sprache<select id="language"></select></label>
   <label class="themeSetting" for="theme">Darstellung
-    <select id="theme"><option value="light">Hell</option><option value="dark">Dunkel</option></select>
+    <select id="theme"><option value="system">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
   </label>
+  <div class="themeLibrary">
+    <label for="themeLibrary">Design</label>
+    <select id="themeLibrary"></select>
+    <button id="themeRemove" type="button" aria-label="Gewähltes Design entfernen" title="Gewähltes Design entfernen" disabled>×</button>
+  </div>
+  <label class="themeImport" for="themeFile">Design-JSON laden
+    <input id="themeFile" type="file" accept=".json,application/json">
+  </label>
+  <p id="themeStatus" role="status"></p>
   <div id="widgetSetting" class="updateSetting" hidden>
     <p>Der Widget-Ort bleibt fest, wenn du in der App den Ort wechselst. Standard: Wolfsburg.</p>
     <button id="setWidgetPlace" type="button">Aktuellen Ort für Widgets speichern</button>
@@ -66,4 +76,4 @@
     <a id="updateDownload" href="https://github.com/OG-KrizNice/Radwetter/releases/latest" target="_blank" rel="noopener noreferrer" hidden>GitHub-Release öffnen</a>
   </div>
 </dialog>
-<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="observation.js"></script><script src="radar.js"></script><script src="updates.js"></script></body></html>
+<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="localization.js"></script><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="app-theme.js"></script><script src="theme-settings.js"></script><script src="observation.js"></script><script src="radar.js"></script><script src="updates.js"></script></body></html>

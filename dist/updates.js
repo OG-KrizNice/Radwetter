@@ -18,19 +18,19 @@
     versionLabel.textContent = version;
     button.disabled = false;
   }).catch(() => {
-    status.textContent = 'App-Version konnte nicht geladen werden.';
+    status.textContent = rwT('App-Version konnte nicht geladen werden.');
   });
 
   button.onclick = async () => {
     button.disabled = true;
     download.hidden = true;
-    status.textContent = 'GitHub wird geprüft …';
+    status.textContent = rwT('GitHub wird geprüft …');
     try {
       const response = await fetch(releases, {
         cache: 'no-store', signal: AbortSignal.timeout(9000)
       });
       if (response.status === 404) {
-        status.textContent = 'Auf GitHub ist noch keine Version veröffentlicht.';
+        status.textContent = rwT('Auf GitHub ist noch keine Version veröffentlicht.');
         return;
       }
       if (!response.ok) throw Error('GitHub nicht erreichbar');
@@ -39,11 +39,11 @@
       if (!latestVersion) throw Error('Unbekanntes Versionsformat');
       const difference = latestVersion.map((part, index) => part - localVersion[index]).find(part => part !== 0) || 0;
       download.hidden = difference <= 0;
-      if (difference > 0) status.textContent = 'Version ' + tag.replace(/^v/, '') + ' ist verfügbar.';
-      else if (difference < 0) status.textContent = 'Diese Version ist neuer als der veröffentlichte Stand.';
-      else status.textContent = 'Radwetter ist auf dem neuesten Stand.';
+      if (difference > 0) status.textContent = rwT('Version {version} ist verfügbar.', {version: tag.replace(/^v/, '')});
+      else if (difference < 0) status.textContent = rwT('Diese Version ist neuer als der veröffentlichte Stand.');
+      else status.textContent = rwT('Radwetter ist auf dem neuesten Stand.');
     } catch {
-      status.textContent = 'Update-Prüfung derzeit nicht möglich. Bitte später erneut versuchen.';
+      status.textContent = rwT('Update-Prüfung derzeit nicht möglich. Bitte später erneut versuchen.');
     } finally {
       button.disabled = false;
     }

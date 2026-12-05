@@ -5,7 +5,7 @@
     <TextView android:id="@+id/widget_place" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:textColor="#F4F7EF"
         android:textSize="13sp" android:textStyle="bold" android:maxLines="1"
-        android:ellipsize="end" android:text="Radwetter"/>
+        android:ellipsize="end" android:text="Radwetter" android:drawableStart="@drawable/ic_widget_bike" android:drawablePadding="4dp" android:drawableTint="#FFE28A"/>
     <TextView android:id="@+id/widget_today" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:textColor="#FFE28A"
         android:textSize="18sp" android:textStyle="bold" android:maxLines="1"

@@ -17,7 +17,7 @@ if not sdk:
     raise SystemExit("ANDROID_HOME auf das installierte Android SDK setzen.")
 sdk = Path(sdk)
 tools = sdk / "build-tools/35.0.0"
-platform = sdk / "platforms/android-35/android.jar"
+platform = Path(os.environ.get("RADWETTER_ANDROID_JAR", sdk / "platforms/android-35/android.jar"))
 android = ROOT / "android"
 output = ROOT / "out" / ("Radwetter.apk" if args.release else "Radwetter-Test.apk")
 output.parent.mkdir(exist_ok=True)
