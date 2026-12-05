@@ -23,7 +23,7 @@ async function run() {
  try {
   browser=await chromium.launch(process.env.RADWETTER_CHROME ? {executablePath:process.env.RADWETTER_CHROME}:{});
   const page=await browser.newPage({viewport:{width:390,height:840}});
-  let tag='v1.3.0';
+  let tag='v1.3.1';
   await page.route(/https?:\/\/(?!127\.0\.0\.1)/,route=>route.request().url().includes('api.github.com/repos/OG-KrizNice/Radwetter/releases/latest')
    ? route.fulfill({status:200,json:{tag_name:tag}}):route.abort());
   const url='http://127.0.0.1:'+server.address().port;
@@ -47,13 +47,13 @@ async function run() {
   await page.locator('#forecastTab').click();
   await expect(page.locator('#pageTitle')).toHaveText('Forecast');
   await page.locator('#settingsButton').click();
-  await expect(page.locator('#appVersion')).toHaveText('1.3.0');
+  await expect(page.locator('#appVersion')).toHaveText('1.3.1');
   await page.locator('#checkUpdate').click();
   await expect(page.locator('#updateStatus')).toHaveText('Radwetter is up to date.');
   await expect(page.locator('#updateDownload')).toBeHidden();
-  tag='v1.3.1';
+  tag='v1.3.2';
   await page.locator('#checkUpdate').click();
-  await expect(page.locator('#updateStatus')).toHaveText('Version 1.3.1 is available.');
+  await expect(page.locator('#updateStatus')).toHaveText('Version 1.3.2 is available.');
   await expect(page.locator('#updateDownload')).toBeVisible();
   await page.reload();
   await expect(html).toHaveAttribute('lang','en');
