@@ -34,7 +34,19 @@ async function run() {
     const html = page.locator('html');
     const settings = () => page.locator('#settingsButton').click();
     await expect(html).toHaveAttribute('data-theme','dark');
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 26, 22)');
+    await expect(page.locator('header')).toHaveCSS('background-image',
+      'linear-gradient(112deg, rgb(16, 36, 27) 0%, rgb(32, 71, 55) 65%, rgb(60, 80, 51) 100%)');
     await settings();
+    await page.locator('#theme').selectOption('light');
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(246, 247, 241)');
+    await expect(page.locator('header')).toHaveCSS('background-image',
+      'linear-gradient(112deg, rgb(19, 51, 40) 0%, rgb(40, 84, 65) 62%, rgb(75, 96, 59) 100%)');
+    await page.locator('#theme').selectOption('system');
+    await page.emulateMedia({colorScheme:'dark'});
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 26, 22)');
+    await page.emulateMedia({colorScheme:'light'});
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(246, 247, 241)');
     const palette = theme.createTheme();
     palette.name = 'Radwetter Test';
     palette.palettes.light.background = '#e9eadb';

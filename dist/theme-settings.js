@@ -1,5 +1,77 @@
 (() => {
   const ui = globalThis.AppTheme;
+  const builtIn = {
+    "palettes": {
+      "light": {
+        "background": "#f6f7f1",
+        "surface": "#ffffff",
+        "raised": "#edf1e8",
+        "line": "#dce1d7",
+        "primary": "#234d38",
+        "text": "#203e30",
+        "muted": "#586b5c",
+        "focus": "#baa022",
+        "error": "#a61b35",
+        "onPrimary": "#ffffff",
+        "statusBar": "#193e30",
+        "onStatusBar": "#ffffff",
+        "navigationBar": "#193e30",
+        "onNavigationBar": "#ffffff"
+      },
+      "dark": {
+        "background": "#101a16",
+        "surface": "#192823",
+        "raised": "#23362e",
+        "line": "#3a5146",
+        "primary": "#355d4a",
+        "text": "#e7f2eb",
+        "muted": "#b2c7ba",
+        "focus": "#fbbf24",
+        "error": "#fda4af",
+        "onPrimary": "#ffffff",
+        "statusBar": "#10241b",
+        "onStatusBar": "#e7f2eb",
+        "navigationBar": "#10241b",
+        "onNavigationBar": "#e7f2eb"
+      }
+    },
+    "gradients": {
+      "light": {
+        "angle": 112,
+        "stops": [
+          {
+            "at": 0,
+            "color": "#133328"
+          },
+          {
+            "at": 62,
+            "color": "#285441"
+          },
+          {
+            "at": 100,
+            "color": "#4b603b"
+          }
+        ]
+      },
+      "dark": {
+        "angle": 112,
+        "stops": [
+          {
+            "at": 0,
+            "color": "#10241b"
+          },
+          {
+            "at": 65,
+            "color": "#204737"
+          },
+          {
+            "at": 100,
+            "color": "#3c5033"
+          }
+        ]
+      }
+    }
+  };
   const root = document.documentElement;
   const mode = document.querySelector('#theme');
   const list = document.querySelector('#themeLibrary');
@@ -37,25 +109,25 @@
     const active = state.entries.find(entry => entry.id === state.selected);
     const resolved = state.modes === 'system' ? (systemDark ? 'dark' : 'light') : state.modes;
     root.dataset.theme = resolved;
+    root.setAttribute('data-app-theme', '');
     root.toggleAttribute('data-custom-theme', Boolean(active));
-    const colors = active?.theme.palettes[resolved];
-    for (const key of ui.keys) {
-      if (colors) root.style.setProperty('--rw-' + key, colors[key]);
-      else root.style.removeProperty('--rw-' + key);
-    }
-    const gradient = active?.theme.gradients?.[resolved];
+    const design = active?.theme || builtIn;
+    const colors = design.palettes[resolved];
+    for (const key of ui.keys) root.style.setProperty('--rw-' + key, colors[key]);
+    root.style.setProperty('--rw-header-ink', active ? colors.text : colors.onStatusBar);
+    const gradient = design.gradients?.[resolved];
     if (gradient) {
       root.style.setProperty('--rw-header', 'linear-gradient(' + gradient.angle + 'deg, ' +
         gradient.stops.map(stop => stop.color + ' ' + stop.at + '%').join(', ') + ')');
     } else root.style.removeProperty('--rw-header');
-    const bar = colors?.statusBar || (resolved === 'dark' ? '#10241b' : '#193e30');
+    const bar = colors.statusBar;
     document.querySelector('meta[name="theme-color"]').content = bar;
     if (android) {
       const params = new URLSearchParams({
         status: bar,
-        nav: colors?.navigationBar || bar,
-        darkStatusIcons: colors && ui.contrast(colors.onStatusBar, '#000000') < ui.contrast(colors.onStatusBar, '#ffffff') ? '1' : '0',
-        darkNavIcons: colors && ui.contrast(colors.onNavigationBar, '#000000') < ui.contrast(colors.onNavigationBar, '#ffffff') ? '1' : '0'
+        nav: colors.navigationBar,
+        darkStatusIcons: ui.contrast(colors.onStatusBar, '#000000') < ui.contrast(colors.onStatusBar, '#ffffff') ? '1' : '0',
+        darkNavIcons: ui.contrast(colors.onNavigationBar, '#000000') < ui.contrast(colors.onNavigationBar, '#ffffff') ? '1' : '0'
       });
       const target = '/theme-bars?' + params;
       if (target !== lastBars) {

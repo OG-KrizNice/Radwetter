@@ -119,9 +119,8 @@ jobs:
           fi
           gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
-          - Android-Widgets für heute (2 × 2) und heute plus drei Tage (5 × 2), mit festem Wetterort.
-          - Im Regenradar einen Zeitpunkt auf der Zeitleiste wählen: Der Radarfilm springt dorthin und pausiert.
-          - Zahnrad für die Einstellungen, ein Downhillrad im Logo und dezente Verläufe in Grün und Gold.
+          - Radwetter-Standarddesign mit neuen Paletten und Kopfzeilenverläufen für Hell und Dunkel.
+          - Die Einstellung System folgt der Darstellung des Geräts. Eigene Design-JSONs bleiben importierbar.
 
           $android_note
           NOTES

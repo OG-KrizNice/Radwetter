@@ -95,18 +95,19 @@ nav button{padding-inline:10px}
 .themeImport{margin-top:12px;display:grid;gap:6px}
 .themeImport input{max-width:100%}
 #themeStatus{min-height:1.5em;margin:.4rem 0 0}
-[data-custom-theme] body{background:var(--rw-background);color:var(--rw-text)}
-[data-custom-theme] header{background:var(--rw-header,var(--rw-surface));color:var(--rw-text);box-shadow:inset 0 -1px var(--rw-line)}
-[data-custom-theme] header .bar :is(.brand,button,svg){color:inherit}
-[data-custom-theme] :is(.metric,.panel,dialog,.forecastDay,.insight,.periodCard,.historyItem,.dataflag){background:var(--rw-surface);color:var(--rw-text);border-color:var(--rw-line)}
-[data-custom-theme] :is(button,input,select,.pill,.archiveModes,.compareTable thead th){background:var(--rw-raised);color:var(--rw-text);border-color:var(--rw-line)}
-[data-custom-theme] :is(nav button,.archiveModes button){background:transparent}
-[data-custom-theme] :is(button:hover,nav button.active,.archiveModes [aria-pressed=true],#calendar .selected,.compareTable .picked){background:var(--rw-primary);color:var(--rw-onPrimary)}
-[data-custom-theme] :is(.eyebrow,.sectionHead>i,.metric .label,.detail,.region,.weather small,.small,footer,.panel p,.location small,.hour span:first-child,.hour small,#calendar b,.compareTable td[colspan],.insight p,.observationForm label,.periodCard small,.historyHeader time){color:var(--rw-muted)}
-[data-custom-theme] :is(.hour,.hero,#comparison,.compareTable th,.compareTable td){border-color:var(--rw-line)}
-[data-custom-theme] .hero::before{background:linear-gradient(90deg,var(--rw-surface),color-mix(in srgb,var(--rw-surface) 85%,transparent) 45%,transparent 100%)}
-[data-custom-theme] :is(a,button,input,select):focus-visible{outline:2px solid var(--rw-focus);outline-offset:3px}
-[data-custom-theme] [aria-invalid="true"]{border-color:var(--rw-error)}
+[data-app-theme] body{background:var(--rw-background);color:var(--rw-text)}
+[data-app-theme] header{background:var(--rw-header,var(--rw-surface));color:var(--rw-header-ink);box-shadow:inset 0 -1px var(--rw-line)}
+[data-app-theme] header .bar :is(.brand,button,svg){color:inherit}
+[data-app-theme] :is(.metric,.panel,dialog,.forecastDay,.insight,.periodCard,.historyItem,.dataflag){background:var(--rw-surface);color:var(--rw-text);border-color:var(--rw-line)}
+[data-app-theme] :is(button,input,select,.pill,.archiveModes,.compareTable thead th){background:var(--rw-raised);color:var(--rw-text);border-color:var(--rw-line)}
+[data-theme][data-app-theme] #placeSelect{background-color:var(--rw-raised);color:var(--rw-text);border-color:var(--rw-line)}
+[data-app-theme] :is(nav button,.archiveModes button){background:transparent}
+[data-app-theme] :is(button:hover,nav button.active,.archiveModes [aria-pressed=true],#calendar .selected,.compareTable .picked){background:var(--rw-primary);color:var(--rw-onPrimary)}
+[data-app-theme] :is(.eyebrow,.sectionHead>i,.metric .label,.detail,.region,.weather small,.small,footer,.panel p,.location small,.hour span:first-child,.hour small,#calendar b,.compareTable td[colspan],.insight p,.observationForm label,.periodCard small,.historyHeader time){color:var(--rw-muted)}
+[data-app-theme] :is(.hour,.hero,#comparison,.compareTable th,.compareTable td){border-color:var(--rw-line)}
+[data-app-theme] .hero::before{background:linear-gradient(90deg,var(--rw-surface),color-mix(in srgb,var(--rw-surface) 85%,transparent) 45%,transparent 100%)}
+[data-app-theme] :is(a,button,input,select):focus-visible{outline:2px solid var(--rw-focus);outline-offset:3px}
+[data-app-theme] [aria-invalid="true"]{border-color:var(--rw-error)}
 
 /* Keep geographic radar coordinates independent of reading order. */
 html[dir=rtl] #radarMap,

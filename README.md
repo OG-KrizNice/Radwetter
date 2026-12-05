@@ -8,6 +8,11 @@
 
 ![Kurze Vorschau der Wetterübersicht und des animierten Regenradars in Radwetter](docs/radwetter-vorschau.gif)
 
+## Release 1.3.2
+
+- Das Standarddesign enthält die neuen Radwetter-Paletten für **Hell** und **Dunkel**.
+- Mit **System** folgt Radwetter der hellen oder dunklen Darstellung des Geräts. Eigene Design-JSONs können in den Einstellungen importiert werden.
+
 ## Release 1.2.4
 
 - **Regenradar** mit automatisch laufender Zeitleiste, Pause und Ortszeit. Der Kartenausschnitt startet auf Stufe 14 und lässt sich auf Umgebung (12) oder Region (10) erweitern.
@@ -25,7 +30,7 @@
 
 ## Programme herunterladen
 
-Die aktuellen Pakete stehen im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases). Für Windows wird Edge oder Chrome benötigt. Eine Android-APK wird veröffentlicht, sobald GitHub Actions mit dem dauerhaften Schlüssel und dem geprüften Zertifikat bauen kann.
+Die aktuellen Pakete für Windows, Linux und Android stehen im [GitHub-Releasebereich](https://github.com/OG-KrizNice/Radwetter/releases). Für Windows wird Edge oder Chrome benötigt.
 
 ## Android-Widgets
 
