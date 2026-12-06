@@ -1,5 +1,6 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp" android:minHeight="100dp"
-    android:targetCellWidth="5" android:targetCellHeight="2"
+    android:minWidth="250dp" android:minHeight="48dp"
+    android:targetCellWidth="5" android:targetCellHeight="1"
+    android:minResizeHeight="48dp" android:maxResizeHeight="250dp" android:resizeMode="vertical"
     android:initialLayout="@layout/weather_widget" android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"/>

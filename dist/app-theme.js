@@ -3,6 +3,7 @@
 
   const legacyKeys = ["background", "surface", "raised", "line", "primary", "text", "muted", "focus", "error"];
   const keys = [...legacyKeys, "onPrimary", "statusBar", "onStatusBar", "navigationBar", "onNavigationBar"];
+  const optionalKeys = ["inactiveTab", "onInactiveTab"];
   const modes = ["light", "dark", "system"];
   const defaults = {
     light: {
@@ -129,8 +130,8 @@
         version: 1,
         mode: value.mode,
         palettes: {
-          light: readColors(value.palettes?.light, keys, true),
-          dark: readColors(value.palettes?.dark, keys, true)
+          light: readPalette(value.palettes?.light),
+          dark: readPalette(value.palettes?.dark)
         }
       };
       if (typeof value.name === "string" && value.name.trim()) theme.name = value.name.trim().slice(0, 60);
@@ -143,6 +144,13 @@
     if (colors.surface) palette.statusBar = palette.navigationBar = colors.surface;
     if (colors.text) palette.onStatusBar = palette.onNavigationBar = colors.text;
     return { targetPalette, palette };
+  }
+
+  function readPalette(input) {
+    const palette = readColors(input, keys, true);
+    for (const key of optionalKeys)
+      if (Object.hasOwn(input, key)) palette[key] = readColors(input, [key], true)[key];
+    return palette;
   }
 
   function restoreLibrary(text) {
@@ -178,7 +186,7 @@
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   }
 
-  const theme = { keys, createTheme, createPresets, parseTheme, restoreLibrary, legacyPalette, exportTheme, contrast };
+  const theme = { keys, optionalKeys, createTheme, createPresets, parseTheme, restoreLibrary, legacyPalette, exportTheme, contrast };
   if (typeof module === "object" && module.exports) module.exports = theme;
   else globalThis.AppTheme = theme;
 })();

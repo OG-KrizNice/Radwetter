@@ -1,0 +1,6 @@
+<resources>
+    <color name="widget_surface">#ED172620</color>
+    <color name="widget_clock_panel">#23382C</color>
+    <color name="widget_foreground">#ECF7ED</color>
+    <color name="widget_secondary">#C6D9CB</color>
+</resources>

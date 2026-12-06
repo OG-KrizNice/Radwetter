@@ -16,7 +16,9 @@
         "statusBar": "#193e30",
         "onStatusBar": "#ffffff",
         "navigationBar": "#193e30",
-        "onNavigationBar": "#ffffff"
+        "onNavigationBar": "#ffffff",
+        "inactiveTab": "#dce1d7",
+        "onInactiveTab": "#8d9d7d"
       },
       "dark": {
         "background": "#101a16",
@@ -114,8 +116,19 @@
     const design = active?.theme || builtIn;
     const colors = design.palettes[resolved];
     for (const key of ui.keys) root.style.setProperty('--rw-' + key, colors[key]);
-    root.style.setProperty('--rw-header-ink', active ? colors.text : colors.onStatusBar);
+    for (const key of ui.optionalKeys) {
+      if (colors[key]) root.style.setProperty('--rw-' + key, colors[key]);
+      else root.style.removeProperty('--rw-' + key);
+    }
     const gradient = design.gradients?.[resolved];
+    const readableInk = backgrounds => {
+      const contrast = ink => Math.min(...backgrounds.map(background => ui.contrast(ink, background)));
+      return contrast('#ffffff') >= contrast('#000000') ? '#ffffff' : '#000000';
+    };
+    root.style.setProperty('--rw-header-ink', gradient
+      ? readableInk(gradient.stops.map(stop => stop.color))
+      : readableInk([colors.surface]));
+    root.style.setProperty('--rw-drawer-ink', readableInk([colors.surface]));
     if (gradient) {
       root.style.setProperty('--rw-header', 'linear-gradient(' + gradient.angle + 'deg, ' +
         gradient.stops.map(stop => stop.color + ' ' + stop.at + '%').join(', ') + ')');
@@ -132,7 +145,13 @@
       const target = '/theme-bars?' + params;
       if (target !== lastBars) {
         lastBars = target;
-        setTimeout(() => { if (lastBars === target) location.href = target; }, 0);
+        const syncBars = () => { if (lastBars === target) location.href = target; };
+        // A WebView navigation can interrupt loading the scripts that follow this one.
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', syncBars, {once:true});
+        } else {
+          setTimeout(syncBars, 0);
+        }
       }
     }
   }

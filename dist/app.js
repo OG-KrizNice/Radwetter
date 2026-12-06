@@ -3,6 +3,7 @@ const paths={pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><cir
 paths.bike = '<g transform="scale(.75)"><path d="M1.45,18.9 a4.65,4.65 0,1 0,9.3,0 a4.65,4.65 0,1 0,-9.3,0 M21.25,18.9 a4.65,4.65 0,1 0,9.3,0 a4.65,4.65 0,1 0,-9.3,0 M6.1,18.9 L10.7,11.9 L13.7,18 L6.1,18.9 M10.7,11.9 L20.3,8.5 L13.7,18 M10.7,11.9 L9.1,8.4 L6.6,8.4 L10.6,8.4 M13.7,18 L15.1,20 L17.2,20 M19.3,7.3 L25.9,18.9 M21.5,7 L27,16.9 M19.3,7.3 L21.5,7 M20.9,10.2 L23.1,9.9 M20.5,8.4 L18.7,5.3 L23.8,4"/></g>';
 paths.settings = '<path d="m9.5 3-.5 2-1.5.9-2-.6-2 3.5L5 10.3v1.8l-1.5 1.5 2 3.5 2-.6 1.5.9.5 2h4l.5-2 1.5-.9 2 .6 2-3.5L18 12.1v-1.8l1.5-1.5-2-3.5-2 .6-1.5-.9-.5-2z" transform="translate(.5 .8)"/>' +
   '<circle cx="12" cy="12" r="2.8"/>';
+paths.menu = '<path d="M4 6h16M4 12h16M4 18h16"/>';
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[k]+'</svg>';
 $$('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
 const seeds=[['Freiburg im Breisgau','Baden-Württemberg','Deutschland',47.996,7.85],['München','Bayern','Deutschland',48.137,11.576],['Berlin','Berlin','Deutschland',52.52,13.405],['Hamburg','Hamburg','Deutschland',53.55,9.99],['Innsbruck','Tirol','Österreich',47.27,11.40],['Zürich','Zürich','Schweiz',47.38,8.54],['Köln','Nordrhein-Westfalen','Deutschland',50.94,6.96]].map(([name,region,country,lat,lon])=>({name,region,country,lat,lon,tz:'Europe/Berlin'}));
@@ -184,6 +185,25 @@ const pages = [
   ['observation', '#observationTab', 'Beobachtung'],
   ['radar', '#radarTab', 'Regenradar'],
 ];
+const drawer = $('#navigationDrawer');
+const openNavigation = $('#openNavigation');
+openNavigation.onclick = () => {
+  drawer.showModal();
+  openNavigation.setAttribute('aria-expanded', 'true');
+};
+$('#closeNavigation').onclick = () => drawer.close();
+drawer.addEventListener('close', () => {
+  openNavigation.setAttribute('aria-expanded', String(drawer.open));
+});
+drawer.addEventListener('click', event => {
+  if (event.target !== drawer) return;
+  const {left, right, top, bottom} = drawer.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) drawer.close();
+});
+drawer.querySelector('nav').addEventListener('click', event => {
+  if (event.target.closest('button')) drawer.close();
+}, {capture:true});
+
 function showPage(id) {
   for (const [section, selector, title] of pages) {
     const active = section === id;
@@ -197,6 +217,13 @@ function showPage(id) {
       tab.removeAttribute('aria-current');
     }
   }
+}
+for (const [section, selector] of pages.slice(1)) {
+  $(selector).addEventListener('click', () => {
+    showPage(section);
+    window.scrollTo({top:0, behavior:'instant'});
+    document.dispatchEvent(new CustomEvent('radwetter:page', {detail:section}));
+  });
 }
 $$('[data-home]').forEach(button => button.onclick = event => {
   event.preventDefault();

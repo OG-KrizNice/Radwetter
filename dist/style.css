@@ -51,6 +51,8 @@ nav button{white-space:nowrap}
 .observationPage{max-width:1216px;margin:0 auto 36px;padding:0 40px}.observationPage[hidden]{display:none}.observationControls>h2,.observationControls h2{font-size:22px}.observationControls>div:first-child p{margin:5px 0 14px}.observationForm{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.observationForm label{display:grid;gap:5px;font-size:13px;font-weight:650;color:#586b5c}.observationForm input{min-height:42px;padding:7px 10px;border:1px solid #bbc9b8;border-radius:8px;color:inherit;background:#fff}.observationForm .placeButton{min-height:42px}.primaryAction{background:#234d38;color:white;padding:9px 14px;border:0;min-height:42px}.observationControls #observationStatus{margin:12px 0 0}.periodGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.periodCard{padding:15px;border:1px solid #dce1d6;border-radius:10px;background:#f8faf5}.periodCard h3{margin:0 0 7px;font-size:17px}.periodWeather{display:flex;align-items:center;font-weight:650}.periodWeather .wx svg{width:27px;height:27px}.periodCard p{margin:8px 0 3px!important;font-size:13px}.periodCard small{color:#647166}.observationTable{margin-top:8px}.observationTable table{min-width:650px}.observationTable .timeCell{font-weight:650}.observationTable .wx svg{width:22px;height:22px}.observationHistory{display:grid;gap:8px}.historyItem{padding:12px 14px;border:1px solid #e0e5dc;border-radius:9px;background:#fafbf8}.historyHeader{display:flex;justify-content:space-between;gap:12px}.historyHeader time{color:#617364;font-size:13px}.historyItem p{margin:5px 0 0!important;font-size:14px}.observationPage>.panel>p{margin:8px 0 12px}.observationControls #observationStatus{margin-top:10px}
 [data-theme=dark] .insight,[data-theme=dark] .periodCard,[data-theme=dark] .historyItem{background:var(--dark-panel);border-color:var(--dark-border)}[data-theme=dark] .insight p,[data-theme=dark] .observationForm label,[data-theme=dark] .periodCard small,[data-theme=dark] .historyHeader time{color:var(--dark-muted)}[data-theme=dark] .observationForm input{background:var(--dark-control);color:var(--dark-text);border-color:var(--dark-border)}
 @media(min-width:1450px){.observationPage{max-width:1300px}}
+#observationPeriods{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.observationHistoryHours{display:grid;gap:4px;margin:8px 0 0;padding-inline-start:20px;font-size:14px}
 @media(max-width:760px){.observationPage{padding-left:16px;padding-right:16px}.periodGrid{grid-template-columns:1fr}.observationForm{align-items:stretch}.observationForm label{flex:1;min-width:140px}.observationForm .primaryAction{width:100%}.historyHeader{align-items:flex-start;flex-direction:column;gap:2px}}
 
 body{min-height:100vh;background:radial-gradient(ellipse at 93% 0%,#f3db8b54,transparent 37rem),radial-gradient(ellipse at 0% 40%,#c9e2c36b,transparent 48rem),linear-gradient(160deg,#ecf3e7,#f8f8ef 51%,#e7efe4)}
@@ -97,12 +99,13 @@ nav button{padding-inline:10px}
 #themeStatus{min-height:1.5em;margin:.4rem 0 0}
 [data-app-theme] body{background:var(--rw-background);color:var(--rw-text)}
 [data-app-theme] header{background:var(--rw-header,var(--rw-surface));color:var(--rw-header-ink);box-shadow:inset 0 -1px var(--rw-line)}
-[data-app-theme] header .bar :is(.brand,button,svg){color:inherit}
+[data-app-theme] header .bar .brand{color:inherit}
 [data-app-theme] :is(.metric,.panel,dialog,.forecastDay,.insight,.periodCard,.historyItem,.dataflag){background:var(--rw-surface);color:var(--rw-text);border-color:var(--rw-line)}
 [data-app-theme] :is(button,input,select,.pill,.archiveModes,.compareTable thead th){background:var(--rw-raised);color:var(--rw-text);border-color:var(--rw-line)}
 [data-theme][data-app-theme] #placeSelect{background-color:var(--rw-raised);color:var(--rw-text);border-color:var(--rw-line)}
 [data-app-theme] :is(nav button,.archiveModes button){background:transparent}
 [data-app-theme] :is(button:hover,nav button.active,.archiveModes [aria-pressed=true],#calendar .selected,.compareTable .picked){background:var(--rw-primary);color:var(--rw-onPrimary)}
+[data-app-theme] :is(header nav button:not(.active),.archiveModes button[aria-pressed=false]):not(:hover){background:var(--rw-inactiveTab,transparent);color:var(--rw-onInactiveTab,var(--rw-text))}
 [data-app-theme] :is(.eyebrow,.sectionHead>i,.metric .label,.detail,.region,.weather small,.small,footer,.panel p,.location small,.hour span:first-child,.hour small,#calendar b,.compareTable td[colspan],.insight p,.observationForm label,.periodCard small,.historyHeader time){color:var(--rw-muted)}
 [data-app-theme] :is(.hour,.hero,#comparison,.compareTable th,.compareTable td){border-color:var(--rw-line)}
 [data-app-theme] .hero::before{background:linear-gradient(90deg,var(--rw-surface),color-mix(in srgb,var(--rw-surface) 85%,transparent) 45%,transparent 100%)}
@@ -113,3 +116,19 @@ nav button{padding-inline:10px}
 html[dir=rtl] #radarMap,
 html[dir=rtl] .radarControls {direction:ltr}
 html[dir=rtl] #radarTime{unicode-bidi:isolate}
+
+header .bar{flex-wrap:nowrap;min-height:64px;gap:12px;padding-top:0}
+#openNavigation,#closeNavigation{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0}
+header #openNavigation{background:var(--rw-primary,#234d38);border-color:var(--rw-line,#dce1d7);color:var(--rw-onPrimary,#fff)}
+header #openNavigation:hover{filter:brightness(1.12)}
+#navigationDrawer{position:fixed;inset:0 auto 0 0;box-sizing:border-box;width:min(320px,calc(100vw - 48px));max-width:none;height:100%;max-height:none;margin:0;padding:16px;overflow:auto;overscroll-behavior:contain;border-width:0 1px 0 0;border-radius:0 16px 16px 0;background:var(--rw-surface,#fff);color:var(--rw-text,#203e30);box-shadow:8px 0 32px #09191040}
+#navigationDrawer::backdrop{background:#0b211a88}
+#navigationDrawer[open]{animation:drawer-in .18s ease-out}
+@keyframes drawer-in{from{transform:translateX(-100%)}}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:0 4px 12px;border-bottom:1px solid var(--rw-line,#dce1d7);font-size:21px}
+#closeNavigation{font-size:27px}
+#navigationDrawer nav{display:grid;gap:6px}
+#navigationDrawer nav button{min-height:44px;white-space:normal;text-align:start;padding:9px 12px;border:1px solid transparent}
+#navigationDrawer nav button:is(.active,:hover){background:var(--rw-primary,#234d38);color:var(--rw-onPrimary,#fff)}
+[data-app-theme] #navigationDrawer nav button:not(.active,:hover){color:var(--rw-onInactiveTab,var(--rw-drawer-ink))}
+@media(prefers-reduced-motion:reduce){#navigationDrawer[open]{animation:none}}

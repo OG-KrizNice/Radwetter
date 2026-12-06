@@ -119,8 +119,9 @@ jobs:
           fi
           gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
-          - Radwetter-Standarddesign mit neuen Paletten und Kopfzeilenverläufen für Hell und Dunkel.
-          - Die Einstellung System folgt der Darstellung des Geräts. Eigene Design-JSONs bleiben importierbar.
+          - Ausklappbares Seitenmenü mit allen Ansichten und klaren Menüfarben für eigene Designs.
+          - Beobachtung für das gewählte Tourdatum mit gespeicherten Werten um 07:00, 12:00, 17:00 und 22:00 Uhr.
+          - Ein höhenverstellbares Android-Wetterwidget mit Uhr, Systemfarben und mehr Vorhersagedetails bei größerer Höhe.
 
           $android_note
           NOTES

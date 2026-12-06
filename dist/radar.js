@@ -157,11 +157,9 @@
     }
   }
 
-  $('#radarTab').onclick = () => {
-    showPage('radar');
-    loadRadar();
-    window.scrollTo({top:0, behavior:'smooth'});
-  };
+  document.addEventListener('radwetter:page', ({detail}) => {
+    if (detail === 'radar') loadRadar();
+  });
   retry.onclick = loadRadar;
   zoomSelect.onchange = loadRadar;
   play.onclick = () => setPlaying(!playing);

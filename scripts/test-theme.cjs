@@ -32,7 +32,10 @@ async function run() {
     });
     await page.goto(url);
     const html = page.locator('html');
-    const settings = () => page.locator('#settingsButton').click();
+    const menu = page.locator('#openNavigation');
+    const drawer = page.locator('#navigationDrawer');
+    const navigate = async id => { await menu.click(); await page.locator(id).click(); };
+    const settings = () => navigate('#settingsButton');
     await expect(html).toHaveAttribute('data-theme','dark');
     await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 26, 22)');
     await expect(page.locator('header')).toHaveCSS('background-image',
@@ -47,9 +50,15 @@ async function run() {
     await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 26, 22)');
     await page.emulateMedia({colorScheme:'light'});
     await expect(page.locator('body')).toHaveCSS('background-color','rgb(246, 247, 241)');
+    await expect(menu).toHaveCSS('background-color','rgb(35, 77, 56)');
+    await expect(menu).toHaveCSS('color','rgb(255, 255, 255)');
+    await expect(page.locator('#forecastTab')).toHaveCSS('background-color','rgb(220, 225, 215)');
+    await expect(page.locator('#forecastTab')).toHaveCSS('color','rgb(141, 157, 125)');
     const palette = theme.createTheme();
     palette.name = 'Radwetter Test';
     palette.palettes.light.background = '#e9eadb';
+    palette.palettes.light.text = '#843252';
+    palette.palettes.light.primary = '#234d38';
     palette.palettes.dark.background = '#161020';
     palette.palettes.dark.statusBar = '#161020';
     palette.gradients = {dark: {angle: 115, stops: [{color:'#111122',at:0},{color:'#444466',at:100}]}};
@@ -60,6 +69,9 @@ async function run() {
     await expect(page.locator('#themeStatus')).toContainText('Radwetter Test');
     await expect(html).toHaveAttribute('data-theme','light');
     await expect(page.locator('body')).toHaveCSS('background-color','rgb(233, 234, 219)');
+    await expect(page.locator('#pageTitle')).toHaveCSS('color','rgb(132, 50, 82)');
+    await expect(menu).toHaveCSS('color','rgb(255, 255, 255)');
+    await expect(page.locator('#forecastTab')).toHaveCSS('color','rgb(0, 0, 0)');
     await page.emulateMedia({colorScheme:'dark'});
     await expect(html).toHaveAttribute('data-theme','dark');
     await expect(page.locator('header')).toHaveCSS('background-image',
@@ -79,8 +91,27 @@ async function run() {
     await expect(html).not.toHaveAttribute('data-custom-theme','');
     assert.equal(await page.evaluate(() => localStorage.getItem('rw-test-sentinel')), 'keep');
     await page.locator('#closeSettings').click();
-    await page.locator('#radarTab').click();
+    await page.setViewportSize({width:390,height:844});
+    await menu.click();
+    await expect(drawer).toBeVisible();
+    await page.mouse.click(385,150);
+    await expect(drawer).toBeHidden();
+    await menu.click();
+    await page.locator('#closeNavigation').click();
+    await expect(drawer).toBeHidden();
+    await menu.click();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
+    await navigate('#observationTab');
+    await expect(page.locator('#observation')).toBeVisible();
+    await navigate('#radarTab');
+    await expect(drawer).toBeHidden();
     await expect(page.locator('#radar')).toBeVisible();
+    await expect(page.locator('#radarTab')).toHaveAttribute('aria-current','page');
+    await navigate('nav [data-places]');
+    await expect(page.locator('#places')).toBeVisible();
+    await page.locator('#places #close').click();
 
     // Exercise the WebView-facing payload without touching a device.
     await page.route('**/theme-bars?**', route => route.fulfill({status:204}));

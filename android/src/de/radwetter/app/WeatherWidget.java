@@ -9,7 +9,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.view.View;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.SizeF;
 import android.widget.RemoteViews;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
@@ -33,6 +38,10 @@ public class WeatherWidget extends AppWidgetProvider {
 
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         refresh(context, goAsync());
+    }
+
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
+        if (Build.VERSION.SDK_INT < 31) refresh(context, goAsync());
     }
 
     static void refresh(Context context, PendingResult pending) {
@@ -63,9 +72,8 @@ public class WeatherWidget extends AppWidgetProvider {
 
     private static void update(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] small = manager.getAppWidgetIds(new ComponentName(context, WeatherWidget.class));
-        int[] large = manager.getAppWidgetIds(new ComponentName(context, ForecastWidget.class));
-        if (small.length + large.length == 0) return;
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, ForecastWidget.class));
+        if (ids.length == 0) return;
 
         SharedPreferences prefs = preferences(context);
         String placeKey = prefs.getString("place", DEFAULT);
@@ -82,7 +90,7 @@ public class WeatherWidget extends AppWidgetProvider {
         }
         boolean stale = false;
         if (data == null || System.currentTimeMillis() - stamp >= 15 * 60 * 1000L) {
-            if (data == null) render(context, manager, small, large, place[0], today, null, "Wetter lädt …");
+            if (data == null) render(context, manager, ids, place[0], today, null, "Wetter lädt …");
             try {
                 data = fetch(place, today);
                 stamp = System.currentTimeMillis();
@@ -95,7 +103,7 @@ public class WeatherWidget extends AppWidgetProvider {
         if (!placeKey.equals(prefs.getString("place", DEFAULT))) return;
         String status = data == null ? "Keine Wetterdaten" : (stale ? "Gespeichert " : "")
             + TIME.format(java.time.Instant.ofEpochMilli(stamp).atZone(zone));
-        render(context, manager, small, large, place[0], today, data, status);
+        render(context, manager, ids, place[0], today, data, status);
     }
 
     private static JSONObject fetch(String[] place, LocalDate today) throws Exception {
@@ -103,7 +111,7 @@ public class WeatherWidget extends AppWidgetProvider {
         uri.appendQueryParameter("latitude", place[1]).appendQueryParameter("longitude", place[2])
             .appendQueryParameter("timezone", place[3]).appendQueryParameter("forecast_days", "4")
             .appendQueryParameter("current", "temperature_2m,weather_code")
-            .appendQueryParameter("daily", "temperature_2m_min,temperature_2m_max,weather_code");
+            .appendQueryParameter("daily", "temperature_2m_min,temperature_2m_max,weather_code,precipitation_probability_max,wind_speed_10m_max");
         HttpURLConnection conn = (HttpURLConnection) new URL(uri.toString()).openConnection();
         conn.setConnectTimeout(3500);
         conn.setReadTimeout(3500);
@@ -123,44 +131,78 @@ public class WeatherWidget extends AppWidgetProvider {
         }
     }
 
-    private static void render(Context context, AppWidgetManager manager, int[] small, int[] large,
+    private static final int TWO_ROWS = 96;
+    private static final int THREE_ROWS = 154;
+
+    private static void render(Context context, AppWidgetManager manager, int[] ids,
                                String place, LocalDate today, JSONObject data, String status) {
         Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_VIEW)
             .setData(Uri.parse("radwetter://weather/today"))
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent click = PendingIntent.getActivity(context, 0, open,
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        JSONObject current = data == null ? null : data.optJSONObject("current");
-        JSONObject daily = data == null ? null : data.optJSONObject("daily");
-        String temperature = degrees(current == null ? Double.NaN : current.optDouble("temperature_2m"));
-        int code = current == null ? -1 : current.optInt("weather_code", -1);
-        for (boolean extended : new boolean[]{false, true}) {
-            int[] ids = extended ? large : small;
-            if (ids.length == 0) continue;
-            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.weather_widget);
-            views.setTextViewText(R.id.widget_place, place);
-            views.setTextViewText(R.id.widget_today, "Heute  " + symbol(code) + " " + temperature);
-            views.setTextViewText(R.id.widget_status, status);
-            views.setViewVisibility(R.id.widget_days, extended ? View.VISIBLE : View.GONE);
-            if (extended) {
-                for (int i = 1; i <= 3; i++) {
-                    views.setTextViewText(DAY_VIEWS[i - 1], forecast(daily, today, i));
-                }
-            }
-            views.setOnClickPendingIntent(R.id.widget_root, click);
-            manager.updateAppWidget(ids, views);
+        RemoteViews compact = layout(context, place, today, data, status, click, 1);
+        RemoteViews medium = layout(context, place, today, data, status, click, 2);
+        RemoteViews tall = layout(context, place, today, data, status, click, 3);
+        if (Build.VERSION.SDK_INT >= 31) {
+            Map<SizeF, RemoteViews> sizes = new LinkedHashMap<>();
+            sizes.put(new SizeF(1, 1), compact);
+            sizes.put(new SizeF(1, TWO_ROWS), medium);
+            sizes.put(new SizeF(1, THREE_ROWS), tall);
+            manager.updateAppWidget(ids, new RemoteViews(sizes));
+            return;
+        }
+        for (int id : ids) {
+            int height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+            manager.updateAppWidget(id, height >= THREE_ROWS ? tall : height >= TWO_ROWS ? medium : compact);
         }
     }
 
-    private static String forecast(JSONObject daily, LocalDate today, int index) {
+    private static RemoteViews layout(Context context, String place, LocalDate today, JSONObject data,
+                                      String status, PendingIntent click, int rows) {
+        JSONObject current = data == null ? null : data.optJSONObject("current");
+        JSONObject daily = data == null ? null : data.optJSONObject("daily");
+        int code = current == null ? -1 : current.optInt("weather_code", -1);
+        String temperature = degrees(current == null ? Double.NaN : current.optDouble("temperature_2m"));
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.weather_widget);
+        views.setTextViewText(R.id.widget_place, place);
+        views.setTextViewText(R.id.widget_today, current == null ? status
+            : symbol(code) + "  " + temperature + "  " + condition(code));
+        views.setTextViewText(R.id.widget_status, status.length() == 5 ? "Stand " + status : status);
+        views.setViewVisibility(R.id.widget_status, rows >= 2 && current != null ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.widget_days, rows >= 2 ? View.VISIBLE : View.GONE);
+        for (int index = 1; index <= DAY_VIEWS.length; index++) {
+            views.setViewVisibility(DAY_VIEWS[index - 1], index <= rows ? View.VISIBLE : View.GONE);
+            views.setTextViewText(DAY_VIEWS[index - 1], forecast(daily, today, index, rows == 3));
+        }
+        views.setOnClickPendingIntent(R.id.widget_root, click);
+        return views;
+    }
+
+    private static String forecast(JSONObject daily, LocalDate today, int index, boolean details) {
         LocalDate date = today.plusDays(index);
         String label = WEEKDAY.format(date);
         JSONArray times = daily == null ? null : daily.optJSONArray("time");
         if (times == null || !date.toString().equals(times.optString(index))) return label + "\n–";
         int code = (int) dailyValue(daily, "weather_code", index, -1);
-        return label + " " + symbol(code) + "\n"
+        String forecast = label + " " + symbol(code) + "\n"
             + degrees(dailyValue(daily, "temperature_2m_min", index, Double.NaN)) + " / "
             + degrees(dailyValue(daily, "temperature_2m_max", index, Double.NaN));
+        if (!details) return forecast;
+        double rain = dailyValue(daily, "precipitation_probability_max", index, Double.NaN);
+        double wind = dailyValue(daily, "wind_speed_10m_max", index, Double.NaN);
+        return forecast + "\nRegen " + (Double.isFinite(rain) ? Math.round(rain) + " %" : "–")
+            + "\nWind " + (Double.isFinite(wind) ? Math.round(wind) + " km/h" : "–");
+    }
+
+    private static String condition(int code) {
+        if (code < 0) return "";
+        if (code <= 1) return "Sonnig";
+        if (code <= 3) return "Wolkig";
+        if (code <= 48) return "Nebel";
+        if (code >= 95) return "Gewitter";
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return "Schnee";
+        return "Regen";
     }
 
     private static double dailyValue(JSONObject daily, String field, int index, double fallback) {

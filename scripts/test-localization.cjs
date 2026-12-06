@@ -29,25 +29,26 @@ async function run() {
    ? route.fulfill({status:200,json:{tag_name:tag}}):route.abort());
   const url='http://127.0.0.1:'+server.address().port;
   const html=page.locator('html');
+  const navigate=async id=>{await page.locator('#openNavigation').click();await page.locator(id).click();};
   await page.goto(url);
   await expect(html).toHaveAttribute('lang','de');
   await expect(page.locator('#settingsButton')).toHaveText(cases.de);
   const marker='keep';
   await page.evaluate(m=>localStorage.setItem('rw-test-marker',m),marker);
   for(const [lang,label] of Object.entries(cases)){
-   await page.locator('#settingsButton').click();
+   await navigate('#settingsButton');
    await page.locator('#language').selectOption(lang);
    await expect(html).toHaveAttribute('lang',lang);
    await expect(html).toHaveAttribute('dir',lang==='ar'?'rtl':'ltr');
    await expect(page.locator('#settingsButton')).toHaveText(label);
    assert.equal(await page.evaluate(()=>localStorage.getItem('rw-test-marker')),marker);
   }
-  await page.locator('#settingsButton').click();
+  await navigate('#settingsButton');
   await page.locator('#language').selectOption('en');
   await expect(page.locator('#settingsButton')).toHaveText(cases.en);
-  await page.locator('#forecastTab').click();
+  await navigate('#forecastTab');
   await expect(page.locator('#pageTitle')).toHaveText('Forecast');
-  await page.locator('#settingsButton').click();
+  await navigate('#settingsButton');
   await expect(page.locator('#appVersion')).toHaveText(version);
   await page.locator('#checkUpdate').click();
   await expect(page.locator('#updateStatus')).toHaveText('Radwetter is up to date.');

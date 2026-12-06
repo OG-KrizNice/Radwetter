@@ -8,6 +8,12 @@
 
 ![Kurze Vorschau der Wetterübersicht und des animierten Regenradars in Radwetter](docs/radwetter-vorschau.gif)
 
+## Release 1.3.3
+
+- Alle Ansichten sind über das ausklappbare Menü links oben erreichbar. Der Menübutton bleibt auch bei eigenen hellen Designs sichtbar.
+- Die Beobachtung zeigt das gewählte Tourdatum und speichert Vergleichswerte für **07:00, 12:00, 17:00 und 22:00 Uhr** in Ortszeit.
+- Ein höhenverstellbares Android-Wetterwidget mit Uhr, Systemfarben und zusätzlichen Vorhersagedetails ersetzt die zwei bisherigen Widget-Typen.
+
 ## Release 1.3.2
 
 - Das Standarddesign enthält die neuen Radwetter-Paletten für **Hell** und **Dunkel**.
@@ -34,7 +40,9 @@ Die aktuellen Pakete für Windows, Linux und Android stehen im [GitHub-Releasebe
 
 ## Android-Widgets
 
-Im Android-Startbildschirm unter **Widgets → Radwetter** stehen **Heute (2 × 2)** und **Heute + 3 Tage (5 × 2)** bereit. In Radwetter den gewünschten Ort auswählen und in den Einstellungen **Aktuellen Ort für Widgets speichern** antippen. Beide Widgets nutzen diesen festen Ort unabhängig von der späteren Ortsauswahl in der App. Ohne Änderung gilt Wolfsburg. Android entscheidet, wann die angeforderte Aktualisierung (alle 30 Minuten) tatsächlich ausgeführt wird.
+Im Android-Startbildschirm gibt es unter **Widgets → Radwetter** ein Wetterwidget. Es startet bei **5 × 1** mit Uhr, Datum und aktuellem Wetter. Bei **5 × 2** zeigt es zusätzlich zwei Vorhersagetage. Bei **5 × 3** kommen ein dritter Tag sowie Regenwahrscheinlichkeit und Wind dazu. Die verfügbaren Größen hängen vom Raster des Launchers ab. Auf Android 12 und neuer nutzt das Widget die Systemfarben mit leicht durchscheinendem Hintergrund.
+
+In der App lässt sich über **Aktuellen Ort für Widgets speichern** ein fester Wetterort auswählen. Ohne Änderung gilt Wolfsburg. Android entscheidet, wann die angeforderte Aktualisierung (alle 30 Minuten) tatsächlich ausgeführt wird.
 
 Andere Android-Apps können die Wetterübersicht mit einem `ACTION_VIEW`-Intent für `radwetter://weather/today` öffnen. Das setzt voraus, dass die andere App benutzerdefinierte Links unterstützt.
 

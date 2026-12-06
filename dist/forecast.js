@@ -1,6 +1,5 @@
 {
   const forecast = $('#forecast');
-  const forecastTab = $('#forecastTab');
   const ranges = $$('[data-days]');
   const status = $('#forecastStatus');
   const retry = $('#forecastRetry');
@@ -74,7 +73,9 @@
     }
   }
 
-  forecastTab.onclick = () => { showPage('forecast'); loadForecast(); };
+  document.addEventListener('radwetter:page', ({detail}) => {
+    if (detail === 'forecast') loadForecast();
+  });
   document.addEventListener('radwetter:place', () => {
     if (!forecast.hidden) loadForecast();
   });

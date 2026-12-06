@@ -1,11 +1,11 @@
 {
   const section = $('#observation');
-  const tab = $('#observationTab');
   const dateInput = $('#observationDate');
   const status = $('#observationStatus');
   const refresh = $('#captureObservation');
   const fields = ['temperature_2m', 'apparent_temperature', 'precipitation_probability',
     'precipitation', 'weather_code', 'wind_speed_10m', 'wind_gusts_10m'];
+  const comparisonTimes = ['07:00', '12:00', '17:00', '22:00'];
   let request = 0;
 
   function storeKey() { return 'rw-observation:' + key(place) + ':' + dateInput.value; }
@@ -19,70 +19,37 @@
     if (!dateInput.value || dateInput.value < min || dateInput.value > dateInput.max) dateInput.value = min;
     $('#observationPlace').textContent = place.name;
   }
-  function mean(rows, field) {
-    const values = rows.map(row => row[field]).filter(Number.isFinite);
-    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
-  }
-  function max(rows, field) {
-    const values = rows.map(row => row[field]).filter(Number.isFinite);
-    return values.length ? Math.max(...values) : null;
-  }
-  function period(rows, name, start, end) {
-    const matches = rows.filter(row => {
-      const hour = Number(row.time.slice(0, 2));
-      return hour >= start && hour < end;
+  function comparisonHours(snapshot) {
+    return comparisonTimes.map(time => {
+      const row = snapshot?.hours?.find(item => item.time === time);
+      return {
+        time, temp: row?.temp ?? null, feels: row?.feels ?? null, prob: row?.prob ?? null,
+        rain: row?.rain ?? null, code: row?.code ?? null, wind: row?.wind ?? null, gust: row?.gust ?? null
+      };
     });
-    const codes = matches.map(row => row.code).filter(Number.isFinite);
-    const code = codes.length ? codes.reduce((a, b) => a + b, 0) / codes.length : null;
-    const rain = matches.map(row => row.rain).filter(Number.isFinite);
-    return {name, temp: mean(matches, 'temp'), rain: rain.length ? rain.reduce((sum, value) => sum + value, 0) : null,
-      probability: max(matches, 'prob'), wind: max(matches, 'wind'), gust: max(matches, 'gust'),
-      code: code == null ? null : codes.sort((a, b) => Math.abs(a - code) - Math.abs(b - code))[0]};
   }
-  function periodsFor(snapshot) {
-    const rows = snapshot?.hours || [];
-    return [period(rows, 'Morgen', 6, 11), period(rows, 'Mittag', 11, 16), period(rows, 'Abend', 16, 22)];
+  function hourlyFacts(row) {
+    return number(row.temp) + ' °C · Regen ' + number(row.rain, 1) + ' mm · Wind ' +
+      number(row.wind) + ' km/h · Böen ' + number(row.gust) + ' km/h';
   }
   function displayPeriods(snapshot) {
-    const cards = periodsFor(snapshot).map(item => {
+    const cards = snapshot ? comparisonHours(snapshot).map(row => {
       const card = document.createElement('article');
       card.className = 'periodCard';
       const title = document.createElement('h3');
-      title.textContent = item.name;
+      title.textContent = row.time + ' Uhr';
       const weather = document.createElement('div');
       weather.className = 'periodWeather';
-      weather.insertAdjacentHTML('beforeend', weatherIcon(item.code));
-      weather.append(' ' + label(item.code));
+      weather.insertAdjacentHTML('beforeend', weatherIcon(row.code));
+      weather.append(' ' + label(row.code));
       const facts = document.createElement('p');
-      facts.textContent = 'Ø ' + number(item.temp) + ' °C · Regen ' + number(item.rain, 1) +
-        ' mm · Wind ' + number(item.wind) + ' km/h · Böen ' + number(item.gust) + ' km/h';
+      facts.textContent = hourlyFacts(row);
       const probability = document.createElement('small');
-      probability.textContent = 'Regenwahrscheinlichkeit bis ' + number(item.probability) + ' %';
+      probability.textContent = 'Regenwahrscheinlichkeit ' + number(row.prob) + ' %';
       card.append(title, weather, facts, probability);
       return card;
-    });
+    }) : [];
     $('#observationPeriods').replaceChildren(...cards);
-  }
-  function displayHours(snapshot) {
-    const body = $('#observationHours');
-    const rows = (snapshot?.hours || []).map(row => {
-      const tr = document.createElement('tr');
-      const values = [row.time, label(row.code), number(row.temp) + ' °C',
-        number(row.prob) + ' % · ' + number(row.rain, 1) + ' mm',
-        number(row.wind) + ' km/h', number(row.gust) + ' km/h'];
-      values.forEach((value, index) => {
-        const td = document.createElement('td');
-        if (index === 0) td.className = 'timeCell';
-        if (index === 1) {
-          td.insertAdjacentHTML('beforeend', weatherIcon(row.code));
-          td.append(' ' + value);
-        }
-        else td.textContent = value;
-        tr.append(td);
-      });
-      return tr;
-    });
-    body.replaceChildren(...rows);
   }
   function displayHistory(items) {
     const container = $('#observationHistory');
@@ -90,8 +57,8 @@
     const prior = items.length > 1 ? items[items.length - 2] : null;
     const latest = items[items.length - 1];
     if (prior && latest) {
-      const previous = periodsFor(prior);
-      const changes = periodsFor(latest).map((current, index) => {
+      const previous = comparisonHours(prior);
+      const changes = comparisonHours(latest).map((current, index) => {
         const old = previous[index];
         const facts = [];
         for (const [field, unit] of [['temp', '°C'], ['rain', 'mm Regen'], ['gust', 'km/h Böen']]) {
@@ -102,7 +69,7 @@
         if (old.code != null && current.code != null && label(old.code) !== label(current.code)) {
           facts.push(label(old.code) + ' → ' + label(current.code));
         }
-        return current.name + ': ' + (facts.join(', ') || 'Keine Änderung in den Vergleichswerten');
+        return current.time + ' Uhr: ' + (facts.join(', ') || 'Keine Änderung in den Vergleichswerten');
       });
       $('#observationChange').textContent = 'Seit dem vorherigen Stand · ' + changes.join(' · ');
     } else {
@@ -123,20 +90,30 @@
         number(snapshot.daily?.max) + ' °C · ' + number(snapshot.daily?.rain, 1) + ' mm Regen · Böen bis ' +
         number(snapshot.daily?.gust) + ' km/h';
       header.append(heading, time);
-      article.append(header, detail);
+      const hours = document.createElement('ul');
+      hours.className = 'observationHistoryHours';
+      for (const row of comparisonHours(snapshot)) {
+        const item = document.createElement('li');
+        const timeLabel = document.createElement('strong');
+        timeLabel.textContent = row.time + ' Uhr';
+        item.append(timeLabel, ' · ' + label(row.code) + ' · ' + hourlyFacts(row) + ' · ' +
+          number(row.prob) + ' % Regenwahrscheinlichkeit');
+        hours.append(item);
+      }
+      article.append(header, detail, hours);
       return article;
     }));
   }
   function renderObservation(items) {
     const latest = items[items.length - 1];
     $('#observationStamp').textContent = latest ? 'Abgerufen ' + new Date(latest.capturedAt).toLocaleString(rwLocale) : '';
+    const tourDate = fmtDate(dateInput.value, {dateStyle:'long'});
     $('#observationSummary').textContent = latest
-      ? label(latest.daily.code) + ' · Tageshöchstwert ' + number(latest.daily.max) + ' °C · Tiefstwert ' +
-        number(latest.daily.min) + ' °C · ' + number(latest.daily.rain, 1) + ' mm Niederschlag · Windspitzen ' +
-        number(latest.daily.gust) + ' km/h'
-      : 'Für diesen Tourtag gibt es noch keinen gespeicherten Prognosestand.';
+      ? tourDate + ' · ' + label(latest.daily?.code) + ' · Tageshöchstwert ' + number(latest.daily?.max) + ' °C · Tiefstwert ' +
+        number(latest.daily?.min) + ' °C · ' + number(latest.daily?.rain, 1) + ' mm Niederschlag · Windspitzen ' +
+        number(latest.daily?.gust) + ' km/h'
+      : tourDate + ' · Für diesen Tourtag gibt es noch keinen gespeicherten Prognosestand.';
     displayPeriods(latest);
-    displayHours(latest);
     displayHistory(items);
   }
   async function capture() {
@@ -156,12 +133,13 @@
       const result = await json('https://api.open-meteo.com/v1/forecast?' + params);
       if (id !== request) return;
       if (result.daily?.time?.[0] !== targetDate || !result.hourly?.time?.length) throw Error('Keine Prognosedaten');
-      const hours = result.hourly.time.map((time, index) => ({
-        time: time.slice(11, 16), temp: result.hourly.temperature_2m[index],
-        feels: result.hourly.apparent_temperature[index], prob: result.hourly.precipitation_probability[index],
-        rain: result.hourly.precipitation[index], code: result.hourly.weather_code[index],
-        wind: result.hourly.wind_speed_10m[index], gust: result.hourly.wind_gusts_10m[index]
-      }));
+      const hourly = result.hourly;
+      const hours = comparisonHours({hours: comparisonTimes.map(time => {
+        const index = hourly.time.indexOf(targetDate + 'T' + time);
+        return {time, temp: hourly.temperature_2m?.[index], feels: hourly.apparent_temperature?.[index],
+          prob: hourly.precipitation_probability?.[index], rain: hourly.precipitation?.[index],
+          code: hourly.weather_code?.[index], wind: hourly.wind_speed_10m?.[index], gust: hourly.wind_gusts_10m?.[index]};
+      })});
       const daily = Object.fromEntries([
         ['code', 'weather_code'], ['min', 'temperature_2m_min'], ['max', 'temperature_2m_max'],
         ['rain', 'precipitation_sum'], ['wind', 'wind_speed_10m_max'], ['gust', 'wind_gusts_10m_max']
@@ -169,7 +147,7 @@
       const items = snapshots();
       const forecastData = JSON.stringify({hours, daily});
       const previous = items[items.length - 1];
-      const unchanged = previous && JSON.stringify({hours: previous.hours, daily: previous.daily}) === forecastData;
+      const unchanged = previous && JSON.stringify({hours: comparisonHours(previous), daily: previous.daily}) === forecastData;
       if (!unchanged) {
         items.push({capturedAt: new Date().toISOString(), targetDate, hours, daily});
         save(storageKey, items.slice(-50));
@@ -187,16 +165,14 @@
       if (id === request) refresh.disabled = false;
     }
   }
-  function show() {
-    showPage('observation');
+  document.addEventListener('radwetter:page', ({detail}) => {
+    if (detail !== 'observation') return;
     bounds();
     renderObservation(snapshots());
     capture();
-    window.scrollTo({top:0, behavior:'smooth'});
-  }
-  tab.addEventListener('click', show);
+  });
   refresh.addEventListener('click', capture);
-  dateInput.addEventListener('change', () => { renderObservation(snapshots()); capture(); });
+  dateInput.addEventListener('change', () => { bounds(); renderObservation(snapshots()); capture(); });
   document.addEventListener('radwetter:place', () => {
     bounds();
     renderObservation(snapshots());

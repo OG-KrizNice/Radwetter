@@ -1,23 +1,44 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root" android:layout_width="match_parent"
-    android:layout_height="match_parent" android:orientation="vertical"
-    android:background="@drawable/widget_background" android:padding="8dp">
-    <TextView android:id="@+id/widget_place" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textColor="#F4F7EF"
-        android:textSize="13sp" android:textStyle="bold" android:maxLines="1"
-        android:ellipsize="end" android:text="Radwetter" android:drawableStart="@drawable/ic_widget_bike" android:drawablePadding="4dp" android:drawableTint="#FFE28A"/>
-    <TextView android:id="@+id/widget_today" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textColor="#FFE28A"
-        android:textSize="18sp" android:textStyle="bold" android:maxLines="1"
-        android:ellipsize="end" android:text="Heute"/>
-    <TextView android:id="@+id/widget_status" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textColor="#D3E5D7"
-        android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
-    <LinearLayout android:id="@+id/widget_days" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:orientation="horizontal"
-        android:visibility="gone" android:layout_marginTop="3dp">
-        <TextView android:id="@+id/widget_day1" style="@style/WidgetDay"/>
-        <TextView android:id="@+id/widget_day2" style="@style/WidgetDay"/>
-        <TextView android:id="@+id/widget_day3" style="@style/WidgetDay"/>
+    android:layout_height="match_parent" android:orientation="horizontal"
+    android:background="@drawable/widget_background" android:baselineAligned="false"
+    android:clipToOutline="true">
+
+    <LinearLayout android:layout_width="78dp" android:layout_height="match_parent"
+        android:background="@color/widget_clock_panel" android:orientation="vertical"
+        android:gravity="center" android:paddingHorizontal="5dp">
+        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:format12Hour="h:mm" android:format24Hour="HH:mm"
+            android:includeFontPadding="false" android:textColor="@color/widget_foreground"
+            android:textSize="21sp" android:textStyle="bold" android:maxLines="1"/>
+        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:format12Hour="EEE, d. MMM" android:format24Hour="EEE, d. MMM"
+            android:includeFontPadding="false" android:textColor="@color/widget_secondary"
+            android:textSize="10sp" android:maxLines="1"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:gravity="center_vertical"
+        android:orientation="vertical" android:paddingHorizontal="10dp" android:paddingVertical="4dp">
+        <TextView android:id="@+id/widget_place" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="@color/widget_secondary"
+            android:textSize="12sp" android:textStyle="bold" android:maxLines="1"
+            android:ellipsize="end" android:includeFontPadding="false" android:text="Radwetter"/>
+        <TextView android:id="@+id/widget_today" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="@color/widget_foreground"
+            android:textSize="19sp" android:textStyle="bold" android:maxLines="1"
+            android:ellipsize="end" android:includeFontPadding="false" android:text="Wetter lädt …"/>
+
+        <LinearLayout android:id="@+id/widget_days" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:orientation="horizontal" android:visibility="gone" android:baselineAligned="false">
+            <TextView android:id="@+id/widget_day1" style="@style/WidgetDay"/>
+            <TextView android:id="@+id/widget_day2" style="@style/WidgetDay"/>
+            <TextView android:id="@+id/widget_day3" style="@style/WidgetDay"/>
+        </LinearLayout>
+        <TextView android:id="@+id/widget_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:textColor="@color/widget_secondary" android:textSize="10sp"
+            android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"/>
     </LinearLayout>
 </LinearLayout>

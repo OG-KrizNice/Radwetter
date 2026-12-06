@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.radwetter.app" android:versionCode="16" android:versionName="1.3.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.radwetter.app" android:versionCode="17" android:versionName="1.3.3">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <application android:supportsRtl="true" android:label="Radwetter" android:icon="@mipmap/launcher" android:roundIcon="@mipmap/launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
@@ -11,11 +11,7 @@
                 <data android:scheme="radwetter" android:host="weather" android:path="/today"/>
             </intent-filter>
         </activity>
-        <receiver android:name="de.radwetter.app.WeatherWidget" android:exported="false" android:label="Radwetter · Heute">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today"/>
-        </receiver>
-        <receiver android:name="de.radwetter.app.ForecastWidget" android:exported="false" android:label="Radwetter · Heute + 3 Tage">
+        <receiver android:name="de.radwetter.app.ForecastWidget" android:exported="false" android:label="Radwetter · Wetter">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_forecast"/>
         </receiver>
