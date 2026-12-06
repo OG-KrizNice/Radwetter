@@ -28,55 +28,6 @@
     };
   }
 
-  function preset(name, mode, colors = {}, gradient) {
-    const theme = createTheme();
-    theme.name = name;
-    theme.mode = mode;
-    if (mode === "system") return theme;
-    const palette = theme.palettes[mode];
-    Object.assign(palette, colors);
-    palette.statusBar = palette.navigationBar = palette.surface;
-    palette.onStatusBar = palette.onNavigationBar = palette.text;
-    if (gradient) {
-      const [first, middle, last, position] = gradient;
-      theme.gradients = {
-        [mode]: { angle: 115, stops: [{ color: first, at: 0 }, { color: middle, at: position }, { color: last, at: 100 }] }
-      };
-    }
-    return theme;
-  }
-
-  function createPresets() {
-    // Both Windows apps share these palettes. The map archive supplies its header gradients.
-    return [
-      preset("System", "system"),
-      preset("Hell", "light", {}, ["#f8fbff", "#dceaff", "#d7f0eb", 55]),
-      preset("Dunkel", "dark", {}, ["#18212e", "#1a2d50", "#243143", 50]),
-      preset("Kontrast", "dark", {
-        background: "#090717", surface: "#16122a", text: "#fff9eb", muted: "#e3d8fb", line: "#8873b3", raised: "#271f40"
-      }, ["#100c23", "#302053", "#20154a", 60]),
-      preset("GTA", "dark", {
-        background: "#160f27", surface: "#271937", text: "#fff0fb", muted: "#e8bddc",
-        line: "#845486", raised: "#3a2450", primary: "#bf347e", focus: "#7ff5dc"
-      }, ["#32264b", "#5e2954", "#284650", 60]),
-      preset("Minecraft", "dark", {
-        background: "#181e15", surface: "#263822", text: "#f3f5de", muted: "#c3d5a5",
-        line: "#69825a", raised: "#3c4930", primary: "#4b732d", focus: "#f4e090"
-      }, ["#25351e", "#3e562b", "#3b2e20", 55]),
-      preset("Diablo", "dark", {
-        background: "#170f0e", surface: "#2a1b18", text: "#f6e8cd", muted: "#d3b89f",
-        line: "#795044", raised: "#3a2520", primary: "#9c3228", focus: "#f4bd6f"
-      }, ["#241412", "#59271e", "#321912", 60]),
-      preset("Headset-Wachhalter", "light", {
-        background: "#f5f8f7", surface: "#f5f8f7", text: "#172b25", primary: "#1a684b"
-      }),
-      preset("Weltblick Web", "light", {
-        background: "#f7f5ef", surface: "#f7f5ef", text: "#122728", muted: "#4b6260",
-        line: "#d7dcd3", raised: "#e3ebe1", primary: "#122728", focus: "#85621c"
-      })
-    ];
-  }
-
   function readColors(value, allowed, requireAll = false) {
     if (!value || typeof value !== "object" || Array.isArray(value)) {
       throw new Error("Die Datei enthält keine gültige Farbpalette.");
@@ -186,7 +137,7 @@
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   }
 
-  const theme = { keys, optionalKeys, createTheme, createPresets, parseTheme, restoreLibrary, legacyPalette, exportTheme, contrast };
+  const theme = { keys, optionalKeys, createTheme, parseTheme, restoreLibrary, legacyPalette, exportTheme, contrast };
   if (typeof module === "object" && module.exports) module.exports = theme;
   else globalThis.AppTheme = theme;
 })();

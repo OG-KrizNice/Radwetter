@@ -119,9 +119,9 @@ jobs:
           fi
           gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
-          - Ausklappbares Seitenmenü mit allen Ansichten und klaren Menüfarben für eigene Designs.
-          - Beobachtung für das gewählte Tourdatum mit gespeicherten Werten um 07:00, 12:00, 17:00 und 22:00 Uhr.
-          - Ein höhenverstellbares Android-Wetterwidget mit Uhr, Systemfarben und mehr Vorhersagedetails bei größerer Höhe.
+          - 45 Farbpaletten mit deutschen Originalnamen und je einer hellen und dunklen Variante.
+          - Prognosestände manuell speichern und einzeln löschen.
+          - Korrigierter Trennpunkt in der Zeitangabe des Regenradars.
 
           $android_note
           NOTES

@@ -46,8 +46,8 @@
 </main>
 <section id="observation" class="observationPage" hidden aria-label="Wetterbeobachtung">
   <div class="panel observationControls">
-    <div><h2>Prognoseentwicklung beobachten</h2><p>Speichere Prognosestände für deinen Tourtag und vergleiche, wie sich die Einschätzung verändert.</p></div>
-    <div class="observationForm"><label>Ort<button data-places class="placeButton"><i data-i="pin"></i><span id="observationPlace">Wolfsburg</span><i data-i="chevron"></i></button></label><label for="observationDate">Tourdatum<input id="observationDate" type="date"></label><button id="captureObservation" class="primaryAction">Prognose aktualisieren</button></div>
+    <div><h2>Prognoseentwicklung beobachten</h2><p>Wähle Ort und Tourdatum. Speichere die Prognose, wenn du den Stand später vergleichen möchtest.</p></div>
+    <div class="observationForm"><label>Ort<button data-places class="placeButton"><i data-i="pin"></i><span id="observationPlace">Wolfsburg</span><i data-i="chevron"></i></button></label><label for="observationDate">Tourdatum<input id="observationDate" type="date"></label><button id="captureObservation" type="button" class="primaryAction">Prognose speichern</button></div>
     <p id="observationStatus" role="status" class="small"></p>
   </div>
   <section class="panel"><div class="panelhead"><div class="sectionHead"><i data-i="clock"></i><h2>Aktueller Stand</h2></div><span id="observationStamp" class="small"></span></div><p id="observationSummary">Wähle ein Datum und lade die Prognose.</p><div id="observationPeriods" class="periodGrid"></div></section>
@@ -79,4 +79,4 @@
     <a id="updateDownload" href="https://github.com/OG-KrizNice/Radwetter/releases/latest" target="_blank" rel="noopener noreferrer" hidden>GitHub-Release öffnen</a>
   </div>
 </dialog>
-<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="localization.js"></script><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="app-theme.js"></script><script src="theme-settings.js"></script><script src="observation.js"></script><script src="radar.js"></script><script src="updates.js"></script></body></html>
+<dialog id="places"><div class="panelhead"><div class="sectionHead"><i data-i="pin"></i><h2>Meine Orte</h2></div><button id="close" aria-label="Schließen">×</button></div><form id="search"><input id="query" placeholder="Ort suchen …" aria-label="Ort suchen" required minlength="2"><button>Suchen</button></form><div id="results" aria-live="polite"></div><h3>Gespeicherte Orte</h3><div id="saved"></div></dialog><script src="localization.js"></script><script src="app.js"></script><script src="comparison.js"></script><script src="forecast.js"></script><script src="app-theme.js"></script><script src="theme-catalog.js"></script><script src="theme-settings.js"></script><script src="observation.js"></script><script src="radar.js"></script><script src="updates.js"></script></body></html>

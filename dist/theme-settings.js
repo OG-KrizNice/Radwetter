@@ -1,5 +1,6 @@
 (() => {
   const ui = globalThis.AppTheme;
+  const catalog = new Map((globalThis.RadwetterThemeCatalog || []).map(theme => [theme.id, theme]));
   const builtIn = {
     "palettes": {
       "light": {
@@ -103,7 +104,10 @@
         if (theme.version !== 1) throw Error();
         return {id: entry.id, name: entry.name.slice(0, 60), theme};
       });
-      state = { modes: data.modes, entries, selected: entries.some(entry => entry.id === data.selected) ? data.selected : null };
+      const imported = entries.some(entry => entry.id === data.selected);
+      const bundled = !imported && catalog.has(data.selected);
+      const selected = imported || (bundled && data.modes !== 'system') ? data.selected : null;
+      state = { modes: data.selected && !selected ? 'system' : data.modes, entries, selected };
     } catch { status.textContent = 'Gespeicherte Designs konnten nicht gelesen werden.'; }
   }
 
@@ -113,7 +117,7 @@
     root.dataset.theme = resolved;
     root.setAttribute('data-app-theme', '');
     root.toggleAttribute('data-custom-theme', Boolean(active));
-    const design = active?.theme || builtIn;
+    const design = active?.theme || catalog.get(state.selected) || builtIn;
     const colors = design.palettes[resolved];
     for (const key of ui.keys) root.style.setProperty('--rw-' + key, colors[key]);
     for (const key of ui.optionalKeys) {
@@ -158,10 +162,19 @@
 
   function render() {
     list.replaceChildren(new Option(rwT('Radwetter (Standard)'), ''));
-    for (const entry of state.entries) list.append(new Option(entry.name, entry.id));
+    const palettes = document.createElement('optgroup');
+    palettes.label = rwT('Farbpaletten');
+    for (const theme of catalog.values()) palettes.append(new Option(theme.name, theme.id));
+    if (catalog.size) list.append(palettes);
+    if (state.entries.length) {
+      const custom = document.createElement('optgroup');
+      custom.label = rwT('Eigene Designs');
+      for (const entry of state.entries) custom.append(new Option(entry.name, entry.id));
+      list.append(custom);
+    }
     list.value = state.selected || '';
     mode.value = state.modes;
-    remove.disabled = !state.selected;
+    remove.disabled = !state.entries.some(entry => entry.id === state.selected);
     apply();
   }
 
@@ -177,13 +190,18 @@
     status.textContent = label;
   }
 
-  mode.addEventListener('change', () => commit({...state, modes: mode.value}, rwT('Darstellung gespeichert.')));
+  mode.addEventListener('change', () => {
+    const selected = mode.value === 'system' && catalog.has(state.selected) ? null : state.selected;
+    commit({...state, modes: mode.value, selected}, rwT('Darstellung gespeichert.'));
+  });
   list.addEventListener('change', () => {
     const entry = state.entries.find(item => item.id === list.value);
-    commit({...state, selected: entry?.id || null, modes: entry?.theme.mode || 'system'}, rwT('Design ausgewählt.'));
+    const bundled = catalog.get(list.value);
+    commit({...state, selected: entry?.id || bundled?.id || null,
+      modes: entry?.theme.mode || bundled?.mode || 'system'}, rwT('Design ausgewählt.'));
   });
   remove.addEventListener('click', () => {
-    if (!state.selected) return;
+    if (!state.entries.some(entry => entry.id === state.selected)) return;
     commit({...state, entries: state.entries.filter(entry => entry.id !== state.selected),
       selected: null, modes: 'system'}, rwT('Design entfernt.'));
   });

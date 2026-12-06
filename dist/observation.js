@@ -7,9 +7,17 @@
     'precipitation', 'weather_code', 'wind_speed_10m', 'wind_gusts_10m'];
   const comparisonTimes = ['07:00', '12:00', '17:00', '22:00'];
   let request = 0;
+  let preview;
 
   function storeKey() { return 'rw-observation:' + key(place) + ':' + dateInput.value; }
   function snapshots() { return read(storeKey(), []); }
+  function writeSnapshots(storageKey, items) {
+    try {
+      if (items.length) localStorage.setItem(storageKey, JSON.stringify(items));
+      else localStorage.removeItem(storageKey);
+      return true;
+    } catch { return false; }
+  }
   function bounds() {
     const min = localDay(place);
     const maxDate = parse(min);
@@ -73,7 +81,7 @@
       });
       $('#observationChange').textContent = 'Seit dem vorherigen Stand · ' + changes.join(' · ');
     } else {
-      $('#observationChange').textContent = items.length ? 'Beim nächsten Besuch kannst du sehen, wie sich die Prognose verändert hat.' : 'Noch keine Prognosestände gespeichert.';
+      $('#observationChange').textContent = items.length ? 'Speichere später einen weiteren Stand, um Änderungen zu vergleichen.' : 'Noch keine Prognosestände gespeichert.';
     }
     container.replaceChildren(...[...items].reverse().map((snapshot, reverseIndex) => {
       const article = document.createElement('article');
@@ -89,7 +97,24 @@
       detail.textContent = label(snapshot.daily?.code) + ' · ' + number(snapshot.daily?.min) + '–' +
         number(snapshot.daily?.max) + ' °C · ' + number(snapshot.daily?.rain, 1) + ' mm Regen · Böen bis ' +
         number(snapshot.daily?.gust) + ' km/h';
-      header.append(heading, time);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'historyDelete';
+      remove.textContent = rwT('Löschen');
+      remove.setAttribute('aria-label', rwT('Prognosestand löschen') + ' · ' + time.textContent);
+      const storageKey = storeKey();
+      remove.addEventListener('click', () => {
+        if (storageKey !== storeKey()) return;
+        const remaining = snapshots();
+        const index = remaining.findIndex(item => item.capturedAt === snapshot.capturedAt);
+        if (index < 0) return;
+        remaining.splice(index, 1);
+        if (writeSnapshots(storageKey, remaining)) {
+          renderObservation(remaining);
+          status.textContent = rwT('Prognosestand gelöscht.');
+        } else status.textContent = rwT('Prognosestand konnte nicht gelöscht werden.');
+      });
+      header.append(heading, time, remove);
       const hours = document.createElement('ul');
       hours.className = 'observationHistoryHours';
       for (const row of comparisonHours(snapshot)) {
@@ -105,18 +130,18 @@
     }));
   }
   function renderObservation(items) {
-    const latest = items[items.length - 1];
+    const latest = preview?.storageKey === storeKey() ? preview.snapshot : items[items.length - 1];
     $('#observationStamp').textContent = latest ? 'Abgerufen ' + new Date(latest.capturedAt).toLocaleString(rwLocale) : '';
     const tourDate = fmtDate(dateInput.value, {dateStyle:'long'});
     $('#observationSummary').textContent = latest
       ? tourDate + ' · ' + label(latest.daily?.code) + ' · Tageshöchstwert ' + number(latest.daily?.max) + ' °C · Tiefstwert ' +
         number(latest.daily?.min) + ' °C · ' + number(latest.daily?.rain, 1) + ' mm Niederschlag · Windspitzen ' +
         number(latest.daily?.gust) + ' km/h'
-      : tourDate + ' · Für diesen Tourtag gibt es noch keinen gespeicherten Prognosestand.';
+      : tourDate + ' · Für diesen Tourtag liegt noch keine Prognose vor.';
     displayPeriods(latest);
     displayHistory(items);
   }
-  async function capture() {
+  async function capture(shouldSave = false) {
     bounds();
     const id = ++request;
     const targetDate = dateInput.value;
@@ -131,7 +156,7 @@
     });
     try {
       const result = await json('https://api.open-meteo.com/v1/forecast?' + params);
-      if (id !== request) return;
+      if (id !== request || storageKey !== storeKey()) return;
       if (result.daily?.time?.[0] !== targetDate || !result.hourly?.time?.length) throw Error('Keine Prognosedaten');
       const hourly = result.hourly;
       const hours = comparisonHours({hours: comparisonTimes.map(time => {
@@ -145,19 +170,29 @@
         ['rain', 'precipitation_sum'], ['wind', 'wind_speed_10m_max'], ['gust', 'wind_gusts_10m_max']
       ].map(([short, field]) => [short, result.daily[field]?.[0] ?? null]));
       const items = snapshots();
-      const forecastData = JSON.stringify({hours, daily});
-      const previous = items[items.length - 1];
-      const unchanged = previous && JSON.stringify({hours: comparisonHours(previous), daily: previous.daily}) === forecastData;
-      if (!unchanged) {
-        items.push({capturedAt: new Date().toISOString(), targetDate, hours, daily});
-        save(storageKey, items.slice(-50));
-        status.textContent = 'Prognosestand gespeichert. Komm später wieder, um die Entwicklung zu vergleichen.';
+      const snapshot = {capturedAt: new Date().toISOString(), targetDate, hours, daily};
+      preview = {storageKey, snapshot};
+      if (!shouldSave) {
+        status.textContent = 'Aktuelle Prognose geladen.';
       } else {
-        status.textContent = 'Seit dem letzten Stand hat sich die Prognose nicht verändert.';
+        const previous = items.at(-1);
+        const unchanged = previous && JSON.stringify({hours: comparisonHours(previous), daily: previous.daily})
+          === JSON.stringify({hours, daily});
+        if (unchanged) {
+          status.textContent = 'Seit dem letzten Stand hat sich die Prognose nicht verändert.';
+        } else {
+          const next = [...items, snapshot].slice(-50);
+          if (writeSnapshots(storageKey, next)) {
+            status.textContent = 'Prognosestand gespeichert.';
+            renderObservation(next);
+            return;
+          }
+          status.textContent = 'Prognosestand konnte nicht gespeichert werden.';
+        }
       }
       renderObservation(items);
     } catch {
-      if (id !== request) return;
+      if (id !== request || storageKey !== storeKey()) return;
       const items = snapshots();
       status.textContent = items.length ? 'Open-Meteo ist gerade nicht erreichbar. Deine gespeicherten Stände bleiben verfügbar.' : 'Für dieses Datum ist momentan keine Prognose abrufbar.';
       renderObservation(items);
@@ -171,7 +206,7 @@
     renderObservation(snapshots());
     capture();
   });
-  refresh.addEventListener('click', capture);
+  refresh.addEventListener('click', () => capture(true));
   dateInput.addEventListener('change', () => { bounds(); renderObservation(snapshots()); capture(); });
   document.addEventListener('radwetter:place', () => {
     bounds();

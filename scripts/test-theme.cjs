@@ -54,6 +54,23 @@ async function run() {
     await expect(menu).toHaveCSS('color','rgb(255, 255, 255)');
     await expect(page.locator('#forecastTab')).toHaveCSS('background-color','rgb(220, 225, 215)');
     await expect(page.locator('#forecastTab')).toHaveCSS('color','rgb(141, 157, 125)');
+    const design = page.locator('#themeLibrary');
+    const catalog = await page.evaluate(() => RadwetterThemeCatalog.map(({id,name,palettes}) => ({id,name,palettes})));
+    assert.equal(catalog.length, 45);
+    await expect(design.locator('optgroup').first().locator('option')).toHaveText(catalog.map(theme => theme.name));
+    await design.selectOption('canva-01');
+    await expect(page.locator('#theme')).toHaveValue('light');
+    await expect(page.locator('#themeRemove')).toBeDisabled();
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(228, 246, 217)');
+    await page.locator('#theme').selectOption('dark');
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(64, 42, 40)');
+    await page.reload();
+    await settings();
+    await expect(design).toHaveValue('canva-01');
+    await expect(page.locator('#theme')).toHaveValue('dark');
+    await page.locator('#theme').selectOption('system');
+    await expect(design).toHaveValue('');
+    await expect(page.locator('body')).toHaveCSS('background-color','rgb(246, 247, 241)');
     const palette = theme.createTheme();
     palette.name = 'Radwetter Test';
     palette.palettes.light.background = '#e9eadb';
@@ -129,6 +146,16 @@ async function run() {
       {detail:['device.json', JSON.stringify(obj)]})), {...palette, mode:'dark'});
     const params = new URL((await request).url()).searchParams;
     assert.equal(params.get('darkStatusIcons'),'0');
+    await page.evaluate(() => {
+      const key = 'rw-theme-library:v1';
+      const state = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key, JSON.stringify({...state, selected:'old-special-design', modes:'dark'}));
+    });
+    await page.goto(url);
+    await settings();
+    await expect(design).toHaveValue('');
+    await expect(page.locator('#theme')).toHaveValue('system');
+    await expect(design.getByRole('option',{name:'Radwetter Test'})).toHaveCount(1);
     console.log('OK: legacy preference, import, palette/system change, gradient, validation, reload, removal, radar and Android theme payload');
   } finally {
     if (browser) await browser.close();

@@ -8,6 +8,12 @@
 
 ![Kurze Vorschau der Wetterübersicht und des animierten Regenradars in Radwetter](docs/radwetter-vorschau.gif)
 
+## Release 1.3.4
+
+- 45 Farbpaletten mit deutschen Originalnamen und je einer hellen und dunklen Variante. **System** folgt im Radwetter-Standarddesign der Geräteeinstellung.
+- In der Beobachtung werden Prognosestände nur auf Knopfdruck gespeichert. Jeder Stand lässt sich einzeln löschen.
+- Das Regenradar zeigt die Zeit wieder mit dem korrekten Trennpunkt an.
+
 ## Release 1.3.3
 
 - Alle Ansichten sind über das ausklappbare Menü links oben erreichbar. Der Menübutton bleibt auch bei eigenen hellen Designs sichtbar.
@@ -70,12 +76,13 @@ Das erzeugt `out/Radwetter-Test.apk`. Für dauerhafte Android-Updates muss die R
 
 GitHub Actions baut alle Plattformpakete. Für eine Veröffentlichung den Workflow **Radwetter bauen** auf `main` starten und **GitHub-Release veröffentlichen** aktivieren.
 
-## Gemeinsames Design (lokale 1.2.8-Vorschau)
+## Designs
 Unter **Einstellungen** kann eine **Design-JSON** aus dem gemeinsamen
 Design-Editor importiert, zur Sammlung hinzugefuegt und ausgewaehlt werden.
 **Hell**, **Dunkel** und **System** sind fuer das Standarddesign und Importe
 verfuegbar. **×** entfernt nur das gerade ausgewaehlte importierte Design.
 Die optionalen Kopfzeilenverlaeufe gelten pro Palette.
+Die 45 mitgelieferten [Canva-Farbpaletten](https://www.canva.com/de_de/lernen/schoene-farbpaletten-und-farbkombinationen/) lassen sich unter **Design** auswählen und anschließend auf **Hell** oder **Dunkel** einstellen.
 Die Android-App faerbt Status- und Navigationsleiste passend zur Palette
 und waehlt dafuer ein helles oder dunkles System-Icon. Die Widgets behalten
 ihr eigenes Layout und ihren gespeicherten Ort.

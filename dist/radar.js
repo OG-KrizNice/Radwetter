@@ -60,7 +60,7 @@
     frames[index].element.hidden = false;
     progress.value = index;
     progress.setAttribute('aria-valuetext', frames[index].label + ' Uhr Ortszeit');
-    $('#radarTime').textContent = frames[index].label + ' Uhr ┬À Ortszeit';
+    $('#radarTime').textContent = frames[index].label + ' Uhr \u00b7 Ortszeit';
   }
 
   function schedule() {

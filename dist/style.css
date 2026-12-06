@@ -53,6 +53,7 @@ nav button{white-space:nowrap}
 @media(min-width:1450px){.observationPage{max-width:1300px}}
 #observationPeriods{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .observationHistoryHours{display:grid;gap:4px;margin:8px 0 0;padding-inline-start:20px;font-size:14px}
+.historyDelete{padding:5px 10px;font-size:13px}
 @media(max-width:760px){.observationPage{padding-left:16px;padding-right:16px}.periodGrid{grid-template-columns:1fr}.observationForm{align-items:stretch}.observationForm label{flex:1;min-width:140px}.observationForm .primaryAction{width:100%}.historyHeader{align-items:flex-start;flex-direction:column;gap:2px}}
 
 body{min-height:100vh;background:radial-gradient(ellipse at 93% 0%,#f3db8b54,transparent 37rem),radial-gradient(ellipse at 0% 40%,#c9e2c36b,transparent 48rem),linear-gradient(160deg,#ecf3e7,#f8f8ef 51%,#e7efe4)}
