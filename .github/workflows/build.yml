@@ -119,9 +119,9 @@ jobs:
           fi
           gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" --title "Radwetter $VERSION" --latest --notes-file - <<NOTES
-          - 45 Farbpaletten mit deutschen Originalnamen und je einer hellen und dunklen Variante.
-          - Prognosestände manuell speichern und einzeln löschen.
-          - Korrigierter Trennpunkt in der Zeitangabe des Regenradars.
+          - Drei-Tage-Vorhersage als Startansicht mit zusätzlichen Wetterdetails zu vier Uhrzeiten.
+          - Prognosestände nach Tageszeit in Tabelle oder Temperaturdiagramm vergleichen. Tourdatum und Abrufzeit sind getrennt beschriftet.
+          - Wischgesten zwischen Hauptansichten, ein- und ausschaltbarer Kopfzeilenverlauf und ein Drehungs-Fix für Android.
 
           $android_note
           NOTES

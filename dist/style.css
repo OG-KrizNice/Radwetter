@@ -13,6 +13,10 @@ nav button{white-space:nowrap}
 .forecastCondition{margin:8px 0}
 .forecastDay dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0;font-size:14px}
 .forecastDay dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.forecastHours{list-style:none;padding:0;margin:12px 0 0}
+.forecastHours li{display:grid;grid-template-columns:52px 1fr;gap:3px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--rw-line,#dce1d7);font-size:14px}
+.forecastHours small{grid-column:2;color:var(--rw-muted,#586b5c);font-size:12px}
+.forecastHours .wx svg{width:24px;height:24px}
 #forecastRetry,#closeSettings{padding:5px 11px}
 #forecastRetry{margin-top:12px}
 .themeSetting{display:flex;align-items:center;justify-content:space-between;margin-top:22px;gap:12px}
@@ -54,6 +58,16 @@ nav button{white-space:nowrap}
 #observationPeriods{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .observationHistoryHours{display:grid;gap:4px;margin:8px 0 0;padding-inline-start:20px;font-size:14px}
 .historyDelete{padding:5px 10px;font-size:13px}
+.observationCompareGroup{margin-top:16px}
+.observationCompareGroup h3{margin:0 0 8px}
+.observationCompareTable td,.observationCompareTable th{white-space:nowrap;padding-inline:9px}
+.observationChart{margin:0;max-width:730px}
+.observationChart svg{display:block;width:100%;height:auto;fill:none;stroke:none}
+.observationChart svg text{fill:var(--rw-text,#203e30);font-size:15px}
+.chartGrid{stroke:var(--rw-line,#dce1d7);stroke-width:1}
+.chartSeries{stroke:var(--rw-text,#203e30);stroke-width:2}
+.chartPoint{fill:var(--rw-text,#203e30);stroke:var(--rw-surface,#fff);stroke-width:1}
+.observationChart figcaption{font-size:13px;color:var(--rw-muted,#586b5c)}
 @media(max-width:760px){.observationPage{padding-left:16px;padding-right:16px}.periodGrid{grid-template-columns:1fr}.observationForm{align-items:stretch}.observationForm label{flex:1;min-width:140px}.observationForm .primaryAction{width:100%}.historyHeader{align-items:flex-start;flex-direction:column;gap:2px}}
 
 body{min-height:100vh;background:radial-gradient(ellipse at 93% 0%,#f3db8b54,transparent 37rem),radial-gradient(ellipse at 0% 40%,#c9e2c36b,transparent 48rem),linear-gradient(160deg,#ecf3e7,#f8f8ef 51%,#e7efe4)}

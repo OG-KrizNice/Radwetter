@@ -218,23 +218,55 @@ function showPage(id) {
     }
   }
 }
+function openPage(section) {
+  showPage(section);
+  if (section === 'overview') {
+    today = localDay(place);
+    choose(today);
+    return;
+  }
+  window.scrollTo({top:0, behavior:'instant'});
+  document.dispatchEvent(new CustomEvent('radwetter:page', {detail:section}));
+}
 for (const [section, selector] of pages.slice(1)) {
-  $(selector).addEventListener('click', () => {
-    showPage(section);
-    window.scrollTo({top:0, behavior:'instant'});
-    document.dispatchEvent(new CustomEvent('radwetter:page', {detail:section}));
-  });
+  $(selector).addEventListener('click', () => openPage(section));
 }
 $$('[data-home]').forEach(button => button.onclick = event => {
   event.preventDefault();
-  showPage('overview');
-  today = localDay(place);
-  choose(today);
+  openPage('overview');
 });
 $('[data-archive]').onclick = () => {
   showPage('overview');
   $('#archive').scrollIntoView();
 };
+let swipeStart;
+document.addEventListener('touchstart', event => {
+  swipeStart = null;
+  if (event.touches.length !== 1 || $('dialog[open]') ||
+      !event.target.closest('main,#observation') ||
+      event.target.closest('button,input,select,a,label,#hours,.compareTable')) return;
+  const {clientX, clientY, identifier} = event.touches[0];
+  if (clientX < 24 || clientX > window.innerWidth - 24) return;
+  swipeStart = {clientX, clientY, identifier};
+}, {passive:true});
+document.addEventListener('touchcancel', () => { swipeStart = null; }, {passive:true});
+document.addEventListener('touchend', event => {
+  const start = swipeStart;
+  swipeStart = null;
+  if (!start || $('dialog[open]')) return;
+  const finger = Array.from(event.changedTouches).find(touch => touch.identifier === start.identifier);
+  if (!finger) return;
+  const horizontal = finger.clientX - start.clientX;
+  const vertical = finger.clientY - start.clientY;
+  if (Math.abs(horizontal) < 70 || Math.abs(horizontal) < Math.abs(vertical) * 1.5) return;
+  const active = pages.findIndex(([,selector]) => $(selector).getAttribute('aria-current') === 'page');
+  const direction = document.documentElement.dir === 'rtl' ? -1 : 1;
+  const next = pages[active - Math.sign(horizontal) * direction];
+  if (next) {
+    if (event.cancelable) event.preventDefault();
+    openPage(next[0]);
+  }
+}, {passive:false});
 showPage('overview');
 calendar();
 load();

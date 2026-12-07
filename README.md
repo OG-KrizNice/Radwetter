@@ -8,6 +8,13 @@
 
 ![Kurze Vorschau der Wetterübersicht und des animierten Regenradars in Radwetter](docs/radwetter-vorschau.gif)
 
+## Release 1.3.5
+
+- Die Vorhersage startet mit den nächsten drei Tagen. Für morgen und die nächsten drei Tage gibt es Wetterdetails zu vier Uhrzeiten.
+- Gespeicherte Prognosestände je Tageszeit als Tabelle oder Temperaturdiagramm vergleichen. Tourdatum und Abrufzeit sind getrennt beschriftet.
+- Seitlich zwischen den Hauptansichten wischen und den Kopfzeilenverlauf in den Einstellungen ein- oder ausschalten.
+- Beim Drehen unter Android bleiben der geöffnete Tab und das gewählte Tourdatum erhalten.
+
 ## Release 1.3.4
 
 - 45 Farbpaletten mit deutschen Originalnamen und je einer hellen und dunklen Variante. **System** folgt im Radwetter-Standarddesign der Geräteeinstellung.

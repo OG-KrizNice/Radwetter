@@ -13,8 +13,8 @@
 <section id="forecast" class="panel" hidden aria-label="Wettervorhersage">
   <div class="archiveModes forecastModes" role="group" aria-label="Vorhersagezeitraum">
     <button data-days="1" aria-pressed="false">Morgen</button>
-    <button data-days="3" aria-pressed="false">Nächste 3 Tage</button>
-    <button data-days="10" aria-pressed="true">Nächste 10 Tage</button>
+    <button data-days="3" aria-pressed="true">Nächste 3 Tage</button>
+    <button data-days="10" aria-pressed="false">Nächste 10 Tage</button>
     <button data-days="16" aria-pressed="false">16 Tage inkl. heute</button>
   </div>
   <p id="forecastStatus" role="status"></p><div id="forecastDays"></div>
@@ -52,12 +52,23 @@
   </div>
   <section class="panel"><div class="panelhead"><div class="sectionHead"><i data-i="clock"></i><h2>Aktueller Stand</h2></div><span id="observationStamp" class="small"></span></div><p id="observationSummary">Wähle ein Datum und lade die Prognose.</p><div id="observationPeriods" class="periodGrid"></div></section>
   <section class="panel"><div class="panelhead"><div class="sectionHead"><i data-i="calendar"></i><h2>Gespeicherte Prognosestände</h2></div><span id="observationCount" class="pill">0 Stände</span></div><p id="observationChange"></p><div id="observationHistory" class="observationHistory"></div></section>
+  <section class="panel" id="observationComparison" hidden aria-labelledby="observationComparisonTitle">
+    <h2 id="observationComparisonTitle">Prognosestände nach Tageszeit</h2>
+    <div class="archiveModes" role="group" aria-label="Ansicht der Prognosevergleiche">
+      <button type="button" data-observation-view="table" aria-pressed="true">Tabelle</button>
+      <button type="button" data-observation-view="chart" aria-pressed="false">Temperaturdiagramm</button>
+    </div>
+    <div id="observationGroups"></div>
+  </section>
 </section>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="panelhead"><h2 id="settingsTitle">Einstellungen</h2><button id="closeSettings" aria-label="Schließen">×</button></div>
   <label class="themeSetting" for="language">Sprache<select id="language"></select></label>
   <label class="themeSetting" for="theme">Darstellung
     <select id="theme"><option value="system">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
+  </label>
+  <label class="themeSetting" for="themeGradient">Farbverlauf in der Kopfzeile
+    <input id="themeGradient" type="checkbox" checked>
   </label>
   <div class="themeLibrary">
     <label for="themeLibrary">Design</label>

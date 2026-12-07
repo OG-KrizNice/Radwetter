@@ -77,6 +77,7 @@
   };
   const root = document.documentElement;
   const mode = document.querySelector('#theme');
+  const gradientToggle = document.querySelector('#themeGradient');
   const list = document.querySelector('#themeLibrary');
   const file = document.querySelector('#themeFile');
   const remove = document.querySelector('#themeRemove');
@@ -87,7 +88,7 @@
   let systemDark = android && params.has('androidDark') ? params.get('androidDark') === '1' : media.matches;
   const settingKey = 'rw-theme-library:v1';
   const modeIsValid = value => ['light', 'dark', 'system'].includes(value);
-  let state = { modes: 'system', entries: [], selected: null };
+  let state = { modes: 'system', entries: [], selected: null, gradientsEnabled: true };
   let lastBars;
 
   function load() {
@@ -107,8 +108,19 @@
       const imported = entries.some(entry => entry.id === data.selected);
       const bundled = !imported && catalog.has(data.selected);
       const selected = imported || (bundled && data.modes !== 'system') ? data.selected : null;
-      state = { modes: data.selected && !selected ? 'system' : data.modes, entries, selected };
+      state = { modes: data.selected && !selected ? 'system' : data.modes, entries, selected,
+        gradientsEnabled: data.gradientsEnabled !== false };
     } catch { status.textContent = 'Gespeicherte Designs konnten nicht gelesen werden.'; }
+  }
+
+  function paletteGradient(colors) {
+    const accent = colors.primary === colors.surface ? colors.text : colors.primary;
+    const end = [1, 3, 5].map(offset => {
+      const base = parseInt(colors.surface.slice(offset, offset + 2), 16);
+      const accentChannel = parseInt(accent.slice(offset, offset + 2), 16);
+      return Math.round(base + (accentChannel - base) * 0.4).toString(16).padStart(2, '0');
+    }).join('');
+    return {angle:112, stops:[{at:0, color:colors.surface}, {at:100, color:'#' + end}]};
   }
 
   function apply() {
@@ -124,7 +136,7 @@
       if (colors[key]) root.style.setProperty('--rw-' + key, colors[key]);
       else root.style.removeProperty('--rw-' + key);
     }
-    const gradient = design.gradients?.[resolved];
+    const gradient = state.gradientsEnabled ? (design.gradients?.[resolved] ?? paletteGradient(colors)) : null;
     const readableInk = backgrounds => {
       const contrast = ink => Math.min(...backgrounds.map(background => ui.contrast(ink, background)));
       return contrast('#ffffff') >= contrast('#000000') ? '#ffffff' : '#000000';
@@ -174,6 +186,7 @@
     }
     list.value = state.selected || '';
     mode.value = state.modes;
+    gradientToggle.checked = state.gradientsEnabled;
     remove.disabled = !state.entries.some(entry => entry.id === state.selected);
     apply();
   }
@@ -193,6 +206,9 @@
   mode.addEventListener('change', () => {
     const selected = mode.value === 'system' && catalog.has(state.selected) ? null : state.selected;
     commit({...state, modes: mode.value, selected}, rwT('Darstellung gespeichert.'));
+  });
+  gradientToggle.addEventListener('change', () => {
+    commit({...state, gradientsEnabled: gradientToggle.checked}, rwT('Darstellung gespeichert.'));
   });
   list.addEventListener('change', () => {
     const entry = state.entries.find(item => item.id === list.value);

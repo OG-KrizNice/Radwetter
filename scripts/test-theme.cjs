@@ -62,6 +62,13 @@ async function run() {
     await expect(page.locator('#theme')).toHaveValue('light');
     await expect(page.locator('#themeRemove')).toBeDisabled();
     await expect(page.locator('body')).toHaveCSS('background-color','rgb(228, 246, 217)');
+    const toggleGradient = page.locator('#themeGradient');
+    await expect(page.locator('header')).toHaveCSS('background-image',
+      'linear-gradient(112deg, rgb(246, 252, 242) 0%, rgb(224, 171, 149) 100%)');
+    await toggleGradient.uncheck();
+    await expect(page.locator('header')).toHaveCSS('background-image','none');
+    await toggleGradient.check();
+    await expect(page.locator('header')).not.toHaveCSS('background-image','none');
     await page.locator('#theme').selectOption('dark');
     await expect(page.locator('body')).toHaveCSS('background-color','rgb(64, 42, 40)');
     await page.reload();
